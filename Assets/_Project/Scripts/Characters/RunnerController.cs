@@ -1,6 +1,7 @@
 using UnityEngine;
 
 public enum RunnerState { Normal, Crouching, Sliding }
+
 public class RunnerController : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 7f;
@@ -11,7 +12,7 @@ public class RunnerController : MonoBehaviour
     [SerializeField] private Transform groundCheck;
     [SerializeField] private float groundCheckRadius = 0.15f;
     [SerializeField] private LayerMask groundLayer;
-    
+
     [Header("Crouch")]
     [SerializeField] private CapsuleCollider2D bodyCollider;
     [SerializeField] private Transform visual;
@@ -19,14 +20,27 @@ public class RunnerController : MonoBehaviour
     [SerializeField] private float crouchSpeed = 3f;
     [SerializeField] private float standHeight = 1.8f;
     [SerializeField] private float crouchHeight = 0.9f;
-    
+
     [Header("Slide")]
-    [SerializeField] private float slideStartSpeed = 5f;  
-    [SerializeField] private float slideBoost = 1.2f;      
-    [SerializeField] private float slideDeceleration = 6f; 
-    [SerializeField] private float slideJumpMultiplier = 0.75f; 
-    
-    private float _carriedSpeed;                                  
+    [SerializeField] private float slideStartSpeed = 5f;
+    [SerializeField] private float slideBoost = 1.2f;
+    [SerializeField] private float slideDeceleration = 6f;
+    [SerializeField] private float slideJumpMultiplier = 0.75f;
+
+    [Header("Wall")]
+    [SerializeField] private Transform wallCheckLeft;
+    [SerializeField] private Transform wallCheckRight;
+    [SerializeField] private float wallCheckRadius = 0.1f;
+    [SerializeField] private AnimationCurve wallSlideSpeedOverTime = new AnimationCurve(
+        new Keyframe(0f, 0f), new Keyframe(1.5f, 0f),
+        new Keyframe(2f, 2f), new Keyframe(3f, 4f), new Keyframe(5f, 10f));
+    [SerializeField] private float wallFreeFallTime = 5f;
+    [SerializeField] private Vector2 wallJumpForce = new Vector2(8f, 12f);
+    [SerializeField] private float wallJumpControlLock = 0.2f;
+
+    private float _wallTime;
+    private float _wallJumpLockTimer;
+    private float _carriedSpeed;
     private float _slideSpeed;
     private float _slideDirection;
     private RunnerState _state = RunnerState.Normal;
@@ -55,19 +69,27 @@ public class RunnerController : MonoBehaviour
         if (grounded)
         {
             _airJumpsLeft = maxAirJumps;
-            _carriedSpeed = 0f;                     
+            _carriedSpeed = 0f;
+            _wallTime = 0f;
         }
 
         UpdateState(grounded);
 
+        int wallSide = GetWallSide();
+        bool pushingIntoWall = wallSide != 0 && _input.Move != 0 && Mathf.Sign(_input.Move) == wallSide;
+        bool onWall = !grounded && pushingIntoWall && _state == RunnerState.Normal;
+
+        // --- vízszintes mozgás ---
         if (_state == RunnerState.Sliding)
             _rb.linearVelocity = new Vector2(_slideDirection * _slideSpeed, _rb.linearVelocity.y);
+        else if (_wallJumpLockTimer > 0f)
+            _wallJumpLockTimer -= Time.fixedDeltaTime;
         else
         {
             float speed = _state == RunnerState.Crouching ? crouchSpeed : moveSpeed;
             float inputSpeed = _input.Move * speed;
 
-            bool pushingAgainst = _input.Move * _carriedSpeed < 0;   // ellenkező irányba nyom
+            bool pushingAgainst = _input.Move * _carriedSpeed < 0;
             if (_carriedSpeed != 0f && !pushingAgainst)
                 _rb.linearVelocity = new Vector2(_carriedSpeed, _rb.linearVelocity.y);
             else
@@ -77,19 +99,39 @@ public class RunnerController : MonoBehaviour
             }
         }
 
+        // --- falfogás: korlátozzuk az esés sebességét ---
+        if (onWall)
+        {
+            _wallTime += Time.fixedDeltaTime;
+            if (_wallTime < wallFreeFallTime)
+            {
+                float maxFallSpeed = wallSlideSpeedOverTime.Evaluate(_wallTime);
+                if (_rb.linearVelocity.y < -maxFallSpeed)
+                    _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, -maxFallSpeed);
+            }
+        }
+
+        // --- ugrások ---
         bool canJumpFromState = _state == RunnerState.Normal
-                                || (_state == RunnerState.Sliding && CanStandUp());
+                             || (_state == RunnerState.Sliding && CanStandUp());
 
         if (_jumpRequested && canJumpFromState)
         {
             if (_state == RunnerState.Sliding)
             {
-                _carriedSpeed = _slideDirection * _slideSpeed; 
+                _carriedSpeed = _slideDirection * _slideSpeed;
                 SetState(RunnerState.Normal);
-                Jump(jumpForce * slideJumpMultiplier);          // long jump
+                Jump(jumpForce * slideJumpMultiplier);
             }
             else if (grounded)
                 Jump(jumpForce);
+            else if (onWall)
+            {
+                _rb.linearVelocity = new Vector2(-wallSide * wallJumpForce.x, wallJumpForce.y);
+                _carriedSpeed = -wallSide * wallJumpForce.x;
+                _wallJumpLockTimer = wallJumpControlLock;
+                _airJumpsLeft = maxAirJumps;
+            }
             else if (_airJumpsLeft > 0)
             {
                 Jump(jumpForce);
@@ -110,12 +152,18 @@ public class RunnerController : MonoBehaviour
         return Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
-    private void OnDrawGizmosSelected()
+    private int GetWallSide()
     {
-        if (groundCheck == null) return;
-        Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        if (Physics2D.OverlapCircle(wallCheckLeft.position, wallCheckRadius, groundLayer)) return -1;
+        if (Physics2D.OverlapCircle(wallCheckRight.position, wallCheckRadius, groundLayer)) return 1;
+        return 0;
     }
-    
+
+    private bool CanStandUp()
+    {
+        return !Physics2D.OverlapCircle(ceilingCheck.position, 0.25f, groundLayer);
+    }
+
     private void UpdateState(bool grounded)
     {
         if (_input.SlideHeld && grounded && _state == RunnerState.Normal)
@@ -154,8 +202,10 @@ public class RunnerController : MonoBehaviour
         visual.localPosition = new Vector3(0, bodyCollider.offset.y, 0);
     }
 
-    private bool CanStandUp()
+    private void OnDrawGizmosSelected()
     {
-        return !Physics2D.OverlapCircle(ceilingCheck.position, 0.25f, groundLayer);
+        if (groundCheck != null) Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        if (wallCheckLeft != null) Gizmos.DrawWireSphere(wallCheckLeft.position, wallCheckRadius);
+        if (wallCheckRight != null) Gizmos.DrawWireSphere(wallCheckRight.position, wallCheckRadius);
     }
 }
