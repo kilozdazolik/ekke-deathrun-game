@@ -21,10 +21,12 @@ public class RunnerController : MonoBehaviour
     [SerializeField] private float crouchHeight = 0.9f;
     
     [Header("Slide")]
-    [SerializeField] private float slideStartSpeed = 5f;    // ennél gyorsabb futásból indul csúszás
-    [SerializeField] private float slideBoost = 1.2f;       // indításkor egy kis extra lendület
-    [SerializeField] private float slideDeceleration = 6f;  // ennyivel lassul másodpercenként
-
+    [SerializeField] private float slideStartSpeed = 5f;  
+    [SerializeField] private float slideBoost = 1.2f;      
+    [SerializeField] private float slideDeceleration = 6f; 
+    [SerializeField] private float slideJumpMultiplier = 0.75f; 
+    
+    private float _carriedSpeed;                                  
     private float _slideSpeed;
     private float _slideDirection;
     private RunnerState _state = RunnerState.Normal;
@@ -51,7 +53,10 @@ public class RunnerController : MonoBehaviour
     {
         bool grounded = IsGrounded() && _rb.linearVelocity.y <= 0.01f;
         if (grounded)
+        {
             _airJumpsLeft = maxAirJumps;
+            _carriedSpeed = 0f;                     
+        }
 
         UpdateState(grounded);
 
@@ -60,16 +65,34 @@ public class RunnerController : MonoBehaviour
         else
         {
             float speed = _state == RunnerState.Crouching ? crouchSpeed : moveSpeed;
-            _rb.linearVelocity = new Vector2(_input.Move * speed, _rb.linearVelocity.y);
+            float inputSpeed = _input.Move * speed;
+
+            bool pushingAgainst = _input.Move * _carriedSpeed < 0;   // ellenkező irányba nyom
+            if (_carriedSpeed != 0f && !pushingAgainst)
+                _rb.linearVelocity = new Vector2(_carriedSpeed, _rb.linearVelocity.y);
+            else
+            {
+                _carriedSpeed = 0f;
+                _rb.linearVelocity = new Vector2(inputSpeed, _rb.linearVelocity.y);
+            }
         }
 
-        if (_jumpRequested && _state == RunnerState.Normal)
+        bool canJumpFromState = _state == RunnerState.Normal
+                                || (_state == RunnerState.Sliding && CanStandUp());
+
+        if (_jumpRequested && canJumpFromState)
         {
-            if (grounded)
-                Jump();
+            if (_state == RunnerState.Sliding)
+            {
+                _carriedSpeed = _slideDirection * _slideSpeed; 
+                SetState(RunnerState.Normal);
+                Jump(jumpForce * slideJumpMultiplier);          // long jump
+            }
+            else if (grounded)
+                Jump(jumpForce);
             else if (_airJumpsLeft > 0)
             {
-                Jump();
+                Jump(jumpForce);
                 _airJumpsLeft--;
             }
         }
@@ -77,9 +100,9 @@ public class RunnerController : MonoBehaviour
         _jumpRequested = false;
     }
 
-    private void Jump()
+    private void Jump(float force)
     {
-        _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, jumpForce);
+        _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, force);
     }
 
     private bool IsGrounded()
