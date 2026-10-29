@@ -15,7 +15,7 @@ public class RunnerController : MonoBehaviour
 
     [Header("Crouch")]
     [SerializeField] private CapsuleCollider2D bodyCollider;
-    [SerializeField] private Transform visual;
+    [SerializeField] private Transform visual;   // opcionális, a stickmannél üresen hagyjuk
     [SerializeField] private Transform ceilingCheck;
     [SerializeField] private float crouchSpeed = 3f;
     [SerializeField] private float standHeight = 1.8f;
@@ -50,11 +50,21 @@ public class RunnerController : MonoBehaviour
     private bool _jumpRequested;
     private int _airJumpsLeft;
 
+    // --- kifelé látható állapot (az animátornak) ---
+    public RunnerState State => _state;
+    public bool IsGrounded { get; private set; }
+    public bool IsOnWall { get; private set; }
+    public int WallSide { get; private set; }
+    public Vector2 Velocity => _rb.linearVelocity;
+    public int AirJumpsLeft => _airJumpsLeft;
+    
+
     private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
         _input = GetComponent<IRunnerInput>();
-        _visualStandScale = visual.localScale;
+        if (visual != null)
+            _visualStandScale = visual.localScale;
     }
 
     private void Update()
@@ -65,7 +75,7 @@ public class RunnerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        bool grounded = IsGrounded() && _rb.linearVelocity.y <= 0.01f;
+        bool grounded = CheckGrounded() && _rb.linearVelocity.y <= 0.01f;
         if (grounded)
         {
             _airJumpsLeft = maxAirJumps;
@@ -78,6 +88,10 @@ public class RunnerController : MonoBehaviour
         int wallSide = GetWallSide();
         bool pushingIntoWall = wallSide != 0 && _input.Move != 0 && Mathf.Sign(_input.Move) == wallSide;
         bool onWall = !grounded && pushingIntoWall && _state == RunnerState.Normal;
+
+        IsGrounded = grounded;
+        IsOnWall = onWall;
+        WallSide = wallSide;
 
         // --- vízszintes mozgás ---
         if (_state == RunnerState.Sliding)
@@ -147,7 +161,7 @@ public class RunnerController : MonoBehaviour
         _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, force);
     }
 
-    private bool IsGrounded()
+    private bool CheckGrounded()
     {
         return Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
@@ -198,8 +212,11 @@ public class RunnerController : MonoBehaviour
         bodyCollider.size = new Vector2(bodyCollider.size.x, height);
         bodyCollider.offset = new Vector2(0, (height - standHeight) / 2f);
 
-        visual.localScale = new Vector3(_visualStandScale.x, _visualStandScale.y * height / standHeight, 1);
-        visual.localPosition = new Vector3(0, bodyCollider.offset.y, 0);
+        if (visual != null)
+        {
+            visual.localScale = new Vector3(_visualStandScale.x, _visualStandScale.y * height / standHeight, 1);
+            visual.localPosition = new Vector3(0, bodyCollider.offset.y, 0);
+        }
     }
 
     private void OnDrawGizmosSelected()
