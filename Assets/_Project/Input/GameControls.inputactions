@@ -127,6 +127,35 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "Activator",
+            "id": "cd14e084-bf41-46e5-a20e-007550379630",
+            "actions": [
+                {
+                    "name": "ActivateTrap",
+                    "type": "Button",
+                    "id": "28ea8eae-e687-4bc8-8f65-9cc942b13ccd",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "58d9beb9-c633-40bb-8db4-531919adf115",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ActivateTrap",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": []
