@@ -4,39 +4,22 @@ public enum RunnerState { Normal, Crouching, Sliding }
 
 public class RunnerController : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 7f;
-    [SerializeField] private float jumpForce = 12f;
-    [SerializeField] private int maxAirJumps = 1;
+    // a hangolható értékek (sebesség, ugrás, csúszás, fal) mind ebben az assetben vannak
+    [SerializeField] private MovementSettings settings;
 
     [Header("Ground check")]
     [SerializeField] private Transform groundCheck;
-    [SerializeField] private float groundCheckRadius = 0.15f;
     [SerializeField] private LayerMask groundLayer;
 
     [Header("Crouch")]
     [SerializeField] private CapsuleCollider2D bodyCollider;
-    [SerializeField] private Transform visual;   // opcionális, a stickmannél üresen hagyjuk
+    // opcionális, a stickmannél üresen hagyjuk
+    [SerializeField] private Transform visual;
     [SerializeField] private Transform ceilingCheck;
-    [SerializeField] private float crouchSpeed = 3f;
-    [SerializeField] private float standHeight = 1.8f;
-    [SerializeField] private float crouchHeight = 0.9f;
-
-    [Header("Slide")]
-    [SerializeField] private float slideStartSpeed = 5f;
-    [SerializeField] private float slideBoost = 1.2f;
-    [SerializeField] private float slideDeceleration = 6f;
-    [SerializeField] private float slideJumpMultiplier = 0.75f;
 
     [Header("Wall")]
     [SerializeField] private Transform wallCheckLeft;
     [SerializeField] private Transform wallCheckRight;
-    [SerializeField] private float wallCheckRadius = 0.1f;
-    [SerializeField] private AnimationCurve wallSlideSpeedOverTime = new AnimationCurve(
-        new Keyframe(0f, 0f), new Keyframe(1.5f, 0f),
-        new Keyframe(2f, 2f), new Keyframe(3f, 4f), new Keyframe(5f, 10f));
-    [SerializeField] private float wallFreeFallTime = 5f;
-    [SerializeField] private Vector2 wallJumpForce = new Vector2(8f, 12f);
-    [SerializeField] private float wallJumpControlLock = 0.2f;
 
     private float _wallTime;
     private float _wallJumpLockTimer;
@@ -63,6 +46,11 @@ public class RunnerController : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody2D>();
         _input = GetComponent<IRunnerInput>();
+
+        // érthető hibaüzenet NullReferenceException helyett, ha kimaradt az asset bekötése
+        if (settings == null)
+            Debug.LogError($"{name}: nincs beállítva a MovementSettings a RunnerControlleren.", this);
+
         if (visual != null)
             _visualStandScale = visual.localScale;
     }
@@ -78,7 +66,7 @@ public class RunnerController : MonoBehaviour
         bool grounded = CheckGrounded() && _rb.linearVelocity.y <= 0.01f;
         if (grounded)
         {
-            _airJumpsLeft = maxAirJumps;
+            _airJumpsLeft = settings.MaxAirJumps;
             _carriedSpeed = 0f;
             _wallTime = 0f;
         }
@@ -100,7 +88,7 @@ public class RunnerController : MonoBehaviour
             _wallJumpLockTimer -= Time.fixedDeltaTime;
         else
         {
-            float speed = _state == RunnerState.Crouching ? crouchSpeed : moveSpeed;
+            float speed = _state == RunnerState.Crouching ? settings.CrouchSpeed : settings.MoveSpeed;
             float inputSpeed = _input.Move * speed;
 
             bool pushingAgainst = _input.Move * _carriedSpeed < 0;
@@ -117,9 +105,9 @@ public class RunnerController : MonoBehaviour
         if (onWall)
         {
             _wallTime += Time.fixedDeltaTime;
-            if (_wallTime < wallFreeFallTime)
+            if (_wallTime < settings.WallFreeFallTime)
             {
-                float maxFallSpeed = wallSlideSpeedOverTime.Evaluate(_wallTime);
+                float maxFallSpeed = settings.WallSlideSpeedOverTime.Evaluate(_wallTime);
                 if (_rb.linearVelocity.y < -maxFallSpeed)
                     _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, -maxFallSpeed);
             }
@@ -135,20 +123,20 @@ public class RunnerController : MonoBehaviour
             {
                 _carriedSpeed = _slideDirection * _slideSpeed;
                 SetState(RunnerState.Normal);
-                Jump(jumpForce * slideJumpMultiplier);
+                Jump(settings.JumpForce * settings.SlideJumpMultiplier);
             }
             else if (grounded)
-                Jump(jumpForce);
+                Jump(settings.JumpForce);
             else if (onWall)
             {
-                _rb.linearVelocity = new Vector2(-wallSide * wallJumpForce.x, wallJumpForce.y);
-                _carriedSpeed = -wallSide * wallJumpForce.x;
-                _wallJumpLockTimer = wallJumpControlLock;
-                _airJumpsLeft = maxAirJumps;
+                _rb.linearVelocity = new Vector2(-wallSide * settings.WallJumpForce.x, settings.WallJumpForce.y);
+                _carriedSpeed = -wallSide * settings.WallJumpForce.x;
+                _wallJumpLockTimer = settings.WallJumpControlLock;
+                _airJumpsLeft = settings.MaxAirJumps;
             }
             else if (_airJumpsLeft > 0)
             {
-                Jump(jumpForce);
+                Jump(settings.JumpForce);
                 _airJumpsLeft--;
             }
         }
@@ -163,19 +151,19 @@ public class RunnerController : MonoBehaviour
 
     private bool CheckGrounded()
     {
-        return Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        return Physics2D.OverlapCircle(groundCheck.position, settings.GroundCheckRadius, groundLayer);
     }
 
     private int GetWallSide()
     {
-        if (Physics2D.OverlapCircle(wallCheckLeft.position, wallCheckRadius, groundLayer)) return -1;
-        if (Physics2D.OverlapCircle(wallCheckRight.position, wallCheckRadius, groundLayer)) return 1;
+        if (Physics2D.OverlapCircle(wallCheckLeft.position, settings.WallCheckRadius, groundLayer)) return -1;
+        if (Physics2D.OverlapCircle(wallCheckRight.position, settings.WallCheckRadius, groundLayer)) return 1;
         return 0;
     }
 
     private bool CanStandUp()
     {
-        return !Physics2D.OverlapCircle(ceilingCheck.position, 0.25f, groundLayer);
+        return !Physics2D.OverlapCircle(ceilingCheck.position, settings.CeilingCheckRadius, groundLayer);
     }
 
     private void UpdateState(bool grounded)
@@ -184,9 +172,9 @@ public class RunnerController : MonoBehaviour
         {
             float currentSpeed = Mathf.Abs(_rb.linearVelocity.x);
 
-            if (currentSpeed >= slideStartSpeed)
+            if (currentSpeed >= settings.SlideStartSpeed)
             {
-                _slideSpeed = currentSpeed * slideBoost;
+                _slideSpeed = currentSpeed * settings.SlideBoost;
                 _slideDirection = Mathf.Sign(_rb.linearVelocity.x);
                 SetState(RunnerState.Sliding);
             }
@@ -195,8 +183,8 @@ public class RunnerController : MonoBehaviour
         }
         else if (_state == RunnerState.Sliding)
         {
-            _slideSpeed -= slideDeceleration * Time.fixedDeltaTime;
-            if (_slideSpeed <= crouchSpeed)
+            _slideSpeed -= settings.SlideDeceleration * Time.fixedDeltaTime;
+            if (_slideSpeed <= settings.CrouchSpeed)
                 SetState(RunnerState.Crouching);
         }
 
@@ -207,22 +195,25 @@ public class RunnerController : MonoBehaviour
     private void SetState(RunnerState newState)
     {
         _state = newState;
-        float height = newState == RunnerState.Normal ? standHeight : crouchHeight;
+        float height = newState == RunnerState.Normal ? settings.StandHeight : settings.CrouchHeight;
 
         bodyCollider.size = new Vector2(bodyCollider.size.x, height);
-        bodyCollider.offset = new Vector2(0, (height - standHeight) / 2f);
+        bodyCollider.offset = new Vector2(0, (height - settings.StandHeight) / 2f);
 
         if (visual != null)
         {
-            visual.localScale = new Vector3(_visualStandScale.x, _visualStandScale.y * height / standHeight, 1);
+            visual.localScale = new Vector3(_visualStandScale.x, _visualStandScale.y * height / settings.StandHeight, 1);
             visual.localPosition = new Vector3(0, bodyCollider.offset.y, 0);
         }
     }
 
     private void OnDrawGizmosSelected()
     {
-        if (groundCheck != null) Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
-        if (wallCheckLeft != null) Gizmos.DrawWireSphere(wallCheckLeft.position, wallCheckRadius);
-        if (wallCheckRight != null) Gizmos.DrawWireSphere(wallCheckRight.position, wallCheckRadius);
+        // az Editorban az asset bekötése előtt is lefut, ilyenkor nincs mit rajzolni
+        if (settings == null) return;
+
+        if (groundCheck != null) Gizmos.DrawWireSphere(groundCheck.position, settings.GroundCheckRadius);
+        if (wallCheckLeft != null) Gizmos.DrawWireSphere(wallCheckLeft.position, settings.WallCheckRadius);
+        if (wallCheckRight != null) Gizmos.DrawWireSphere(wallCheckRight.position, settings.WallCheckRadius);
     }
 }

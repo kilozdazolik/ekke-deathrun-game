@@ -2331,81 +2331,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4d1c51d3bc4bb94b9a7556f25eefc62, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunnerController
-  moveSpeed: 7
-  jumpForce: 5
-  maxAirJumps: 1
+  settings: {fileID: 11400000, guid: 4ba28eca7ad6a4939b889fe6c830dd5c, type: 2}
   groundCheck: {fileID: 2814228230013083563}
-  groundCheckRadius: 0.15
   groundLayer:
     serializedVersion: 2
     m_Bits: 256
   bodyCollider: {fileID: 2516640063117569746}
   visual: {fileID: 0}
   ceilingCheck: {fileID: 3969699848847365812}
-  crouchSpeed: 3
-  standHeight: 1.8
-  crouchHeight: 0.9
-  slideStartSpeed: 5
-  slideBoost: 1.2
-  slideDeceleration: 6
-  slideJumpMultiplier: 0.75
   wallCheckLeft: {fileID: 5726827136960934941}
   wallCheckRight: {fileID: 1609231629404033583}
-  wallCheckRadius: 0.1
-  wallSlideSpeedOverTime:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1.5
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 2
-      value: 2
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 3
-      value: 4
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 5
-      value: 10
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  wallFreeFallTime: 5
-  wallJumpForce: {x: 8, y: 12}
-  wallJumpControlLock: 0.2
 --- !u!114 &2123528668137775709
 MonoBehaviour:
   m_ObjectHideFlags: 0
