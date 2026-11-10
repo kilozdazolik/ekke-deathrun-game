@@ -3,7 +3,8 @@
 public class StickmanAnimator : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private RunnerController runner;
+    // interfész típusú mezőt a Unity nem tud szerializálni, ezért az Awake-ben keressük meg
+    private IRunnerView _runner;
     [SerializeField] private Transform facing;
     [SerializeField] private Transform torso, head;
     [SerializeField] private Transform upperArmL, lowerArmL, upperArmR, lowerArmR;
@@ -84,14 +85,19 @@ public class StickmanAnimator : MonoBehaviour
 
     private void Awake()
     {
+        // saját magán és a szülőkön keresi; a Stickman a Runner gyereke, a RunnerController a gyökéren van
+        _runner = GetComponentInParent<IRunnerView>();
+        if (_runner == null)
+            Debug.LogError($"{name}: nem található IRunnerView a szülők között.", this);
+
         _torsoBaseY = torso.localPosition.y;
         _current = IdlePose();
     }
 
     private void Start()
     {
-        _lastAirJumps = runner.AirJumpsLeft;
-        _wasGrounded = runner.IsGrounded;
+        _lastAirJumps = _runner.AirJumpsLeft;
+        _wasGrounded = _runner.IsGrounded;
     }
 
     private void Update()
@@ -99,39 +105,39 @@ public class StickmanAnimator : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
 
-        Vector2 v = runner.Velocity;
+        Vector2 v = _runner.Velocity;
 
         // --- 1. Irányváltás ---
-        if (runner.IsOnWall) _facingDir = runner.WallSide;
+        if (_runner.IsOnWall) _facingDir = _runner.WallSide;
         else if (Mathf.Abs(v.x) > 0.1f) _facingDir = Mathf.Sign(v.x);
         facing.localScale = new Vector3(_facingDir, 1f, 1f);
 
         // --- 2. Landolási becsapódás ---
-        if (!_wasGrounded && runner.IsGrounded)
+        if (!_wasGrounded && _runner.IsGrounded)
         {
             float impactFactor = Mathf.Clamp01(Mathf.Abs(_lastVelY) / 14f);
             _landImpact = impactFactor;
         }
-        _wasGrounded = runner.IsGrounded;
+        _wasGrounded = _runner.IsGrounded;
         _lastVelY = v.y;
         _landImpact = Mathf.MoveTowards(_landImpact, 0f, dt * landRecoverySpeed);
 
         // --- 3. Dupla ugrás és szaltó ---
-        int airJumps = runner.AirJumpsLeft;
-        if (!runner.IsGrounded && airJumps < _lastAirJumps)
+        int airJumps = _runner.AirJumpsLeft;
+        if (!_runner.IsGrounded && airJumps < _lastAirJumps)
         {
             _flipTimer = flipDuration;
         }
         _lastAirJumps = airJumps;
 
         // --- 4. Lépésfázis (guggolásnál felgyorsítva, hogy látszódjon a séta) ---
-        float freqMult = (runner.State == RunnerState.Crouching) ? crouchStrideMultiplier : 1f;
+        float freqMult = (_runner.State == RunnerState.Crouching) ? crouchStrideMultiplier : 1f;
         _phase += Mathf.Abs(v.x) * strideFrequency * freqMult * dt;
         if (_phase > Mathf.PI * 200f) _phase -= Mathf.PI * 200f;
 
         // --- 5. Célpóz kiválasztása ---
         Pose target = ChoosePose(v);
-        if (_landImpact > 0.001f && runner.IsGrounded && runner.State != RunnerState.Sliding)
+        if (_landImpact > 0.001f && _runner.IsGrounded && _runner.State != RunnerState.Sliding)
         {
             ApplyLandingSquash(ref target, _landImpact);
         }
@@ -155,11 +161,11 @@ public class StickmanAnimator : MonoBehaviour
     private Pose ChoosePose(Vector2 v)
     {
         if (_flipTimer > 0f) return TuckPose();
-        if (runner.IsOnWall) return WallPose(v);
-        if (runner.State == RunnerState.Sliding) return SlidePose();
-        if (runner.State == RunnerState.Crouching) return CrouchPose(v);
+        if (_runner.IsOnWall) return WallPose(v);
+        if (_runner.State == RunnerState.Sliding) return SlidePose();
+        if (_runner.State == RunnerState.Crouching) return CrouchPose(v);
 
-        if (!runner.IsGrounded)
+        if (!_runner.IsGrounded)
         {
             float fall = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4.5f, -5.5f, v.y));
             return Pose.Lerp(JumpPose(), FallPose(), fall);
@@ -328,7 +334,7 @@ public class StickmanAnimator : MonoBehaviour
     // Falmászás / Falon csúszás: A karakter a fal felé fordulva tapad
     private Pose WallPose(Vector2 v)
     {
-        // Mivel a _facingDir = runner.WallSide, a pozitív szögek a faltól ELFELÉ, 
+        // Mivel a _facingDir = _runner.WallSide, a pozitív szögek a faltól ELFELÉ, 
         // a negatív szögek pedig a FAL FELÉ mutatnak (vagy fordítva, a WallSide előjelétől függően).
         // Itt egy aktív, falon rugózó / csúszó pózt hozunk létre:
         float climbWave = Mathf.Sin(Time.time * 10f) * Mathf.Clamp01(Mathf.Abs(v.y) / 3f);

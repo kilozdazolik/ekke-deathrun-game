@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum RunnerState { Normal, Crouching, Sliding }
 
-public class RunnerController : MonoBehaviour
+public class RunnerController : MonoBehaviour, IRunnerView
 {
     // a hangolható értékek (sebesség, ugrás, csúszás, fal) mind ebben az assetben vannak
     [SerializeField] private MovementSettings settings;
