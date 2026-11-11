@@ -18,6 +18,7 @@ public class BotDebugLabel : MonoBehaviour
     private TMP_Text _text;
     private BotSensors _sensors;
     private RunnerHealth _health;
+    private BotIdentity _identity;
     private float _nextRefreshTime;
 
     // Kikapcsolt domain reload mellett a statikus mezők megmaradnának két Play között.
@@ -33,6 +34,7 @@ public class BotDebugLabel : MonoBehaviour
         _text = GetComponent<TMP_Text>();
         _sensors = GetComponentInParent<BotSensors>();
         _health = GetComponentInParent<RunnerHealth>();
+        _identity = GetComponentInParent<BotIdentity>();
 
         if (_sensors == null)
             Debug.LogError($"{name}: nem található BotSensors a szülők között.", this);
@@ -63,6 +65,9 @@ public class BotDebugLabel : MonoBehaviour
 
     private void Write(BotPerception p)
     {
+        if (_identity != null)
+            _builder.Append('#').Append(_identity.Index).Append(' ');
+
         if (!p.IsSensing)
         {
             bool dead = _health != null && !_health.IsAlive;
@@ -79,9 +84,7 @@ public class BotDebugLabel : MonoBehaviour
         WriteHeadroom(p);
         WriteObstacle(p);
         WriteWalls(p);
-
-        if (p.Hazard.HasHazard)
-            AppendDistance("veszély", Ahead(p, p.Self.Facing > 0 ? p.Hazard.Min.x : p.Hazard.Max.x));
+        WriteHazard(p);
 
         if (p.Suspicious.HasTrap)
             AppendDistance("csapda", Ahead(p, p.Suspicious.TrapPosition.x));
@@ -142,6 +145,22 @@ public class BotDebugLabel : MonoBehaviour
 
         if (p.Walls.HasRight)
             AppendDistance("fal jobbra", p.Walls.RightPoint.x - p.Self.Position.x);
+    }
+
+    private void WriteHazard(BotPerception p)
+    {
+        HazardInfo hazard = p.Hazard;
+        if (!hazard.HasHazard) return;
+
+        float nearEdge = p.Self.Facing > 0 ? hazard.Min.x : hazard.Max.x;
+        _builder.Append("veszély ").Append(Ahead(p, nearEdge).ToString("0.0")).Append(" | ");
+
+        if (!hazard.IsActive)
+            _builder.AppendLine(hazard.EarliestActivation > 0f ? "tölt" : "élesítve");
+        else if (float.IsPositiveInfinity(hazard.TimeUntilSafe))
+            _builder.AppendLine("állandó");
+        else
+            AppendDistance("aktív", hazard.TimeUntilSafe);
     }
 
     // vízszintes távolság a bottól a nézési irányban

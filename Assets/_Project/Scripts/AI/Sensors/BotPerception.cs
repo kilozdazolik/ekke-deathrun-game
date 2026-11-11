@@ -75,19 +75,19 @@ public struct WallInfo
     public Vector2 RightPoint;
 }
 
-// A legközelebbi veszély (Hazard layer) a bot előtt.
+// A legközelebbi veszély (Hazard layer) a bot előtt. A már végleg ártalmatlan csapda nem számít.
 public struct HazardInfo
 {
-    public const float UnknownTime = -1f;
-
     public bool HasHazard;
     // a veszély befoglaló téglalapja
     public Vector2 Min;
     public Vector2 Max;
-    // Mennyi idő múlva lesz veszélyes, illetve újra biztonságos.
-    // Egyelőre mindig UnknownTime; az időalapú csapdák fogják kitölteni.
-    public float TimeUntilActive;
+
+    public bool IsActive;
+    // Csak ha IsActive: ennyi idő múlva biztonságos. Végtelen = állandó veszély (például láva).
     public float TimeUntilSafe;
+    // Csak ha nem aktív: legkorábban ennyi idő múlva lehet veszélyes. 0 = bármikor elsüthetik.
+    public float EarliestActivation;
 }
 
 // Helyek a bot előtt, ahol baj történhet: még elsüthető csapda, vagy ahol korábban futó halt meg.

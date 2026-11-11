@@ -5,6 +5,7 @@ public static class SensorCast
     public static readonly Color HitColor = Color.green;
     public static readonly Color MissColor = Color.red;
     public static readonly Color DeadlyColor = Color.magenta;
+    public static readonly Color ArmedColor = new Color(1f, 0.5f, 0f);
 
     // Közös, újrahasznosított tömb, hogy a sugárvetés ne foglaljon memóriát.
     // A botok egymás után, egy szálon számolnak, ezért nem írják felül egymásét.

@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(BotIdentity))]
 public class BotRunnerInput : MonoBehaviour, IRunnerInput
 {
     [Header("Personality")]
@@ -32,6 +33,7 @@ public class BotRunnerInput : MonoBehaviour, IRunnerInput
 
     private RunnerController _controller;
     private RunnerHealth _health;
+    private BotRandom _random;
     private int _jumpFrame = -1;
     private int _runningActions;
     private bool _waitingByHint;
@@ -42,6 +44,7 @@ public class BotRunnerInput : MonoBehaviour, IRunnerInput
     {
         _controller = GetComponent<RunnerController>();
         _health = GetComponent<RunnerHealth>();
+        _random = GetComponent<BotIdentity>().Random;
     }
 
     private void OnEnable()
@@ -118,9 +121,9 @@ public class BotRunnerInput : MonoBehaviour, IRunnerInput
     {
         _runningActions++;
         
-        yield return new WaitForSeconds(Random.Range(reactionDelay.x, reactionDelay.y));
-        
-        if (Random.value < mistakeChance)
+        yield return new WaitForSeconds(_random.Range(reactionDelay.x, reactionDelay.y));
+
+        if (_random.Chance(mistakeChance))
         {
             _ignoreEdgeUntil = Time.time + mistakeCommitTime;
             _runningActions--;

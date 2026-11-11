@@ -9,8 +9,6 @@ public class SuspiciousSpotSensor : ISensor
     // az egymáshoz ennyire közeli halálok egy helynek számítanak
     [SerializeField] private float deathClusterRadius = 1.5f;
 
-    private static readonly Color SuspiciousColor = new Color(1f, 0.5f, 0f);
-
     public void Sense(BotSenseContext ctx, BotPerception p)
     {
         float range = p.Self.MaxJumpDistance * rangeMultiplier;
@@ -68,7 +66,7 @@ public class SuspiciousSpotSensor : ISensor
 
     public void DrawGizmos(BotSenseContext ctx, BotPerception p)
     {
-        Gizmos.color = SuspiciousColor;
+        Gizmos.color = SensorCast.ArmedColor;
 
         if (p.Suspicious.HasTrap)
         {

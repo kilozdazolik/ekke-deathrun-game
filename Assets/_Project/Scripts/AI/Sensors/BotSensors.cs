@@ -1,6 +1,7 @@
 using UnityEngine;
 
 // Lefuttatja a szenzorokat, és kitölti a pillanatképet. Csak észlel, döntést nem hoz.
+[RequireComponent(typeof(BotIdentity))]
 public class BotSensors : MonoBehaviour
 {
     [Header("Update")]
@@ -21,8 +22,6 @@ public class BotSensors : MonoBehaviour
 
     public BotPerception Current { get; } = new BotPerception();
 
-    private static int _spawnCounter;
-
     private readonly GoalSensor _goal = new GoalSensor();
     private readonly SelfSensor _self = new SelfSensor();
     private readonly HeadroomSensor _headroom = new HeadroomSensor();
@@ -37,13 +36,6 @@ public class BotSensors : MonoBehaviour
     private bool _finished;
 
     private float Interval => 1f / Mathf.Max(updateRateHz, 1f);
-
-    // Kikapcsolt domain reload mellett a statikus mező megmaradna két Play között.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetSpawnCounter()
-    {
-        _spawnCounter = 0;
-    }
 
     private void Reset()
     {
@@ -77,7 +69,7 @@ public class BotSensors : MonoBehaviour
         _worldSensors = new ISensor[] { ground, terrain, _headroom, obstacle, walls, hazard, suspicious };
 
         // minden bot egy fizikai lépéssel később kezd, hogy ne ugyanabban a lépésben vessenek sugarat
-        _phaseOffset = (_spawnCounter++ * Time.fixedDeltaTime) % Interval;
+        _phaseOffset = (GetComponent<BotIdentity>().Index * Time.fixedDeltaTime) % Interval;
     }
 
     private void OnEnable()

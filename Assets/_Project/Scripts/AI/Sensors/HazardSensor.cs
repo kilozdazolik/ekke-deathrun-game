@@ -32,23 +32,39 @@ public class HazardSensor : ISensor
             float distance = facing > 0 ? bounds.min.x - feet.x : feet.x - bounds.max.x;
             if (distance >= nearest) continue;
 
+            HazardInfo info = Describe(bounds, _results[i].GetComponentInParent<Trap>());
+            if (IsHarmlessForever(info)) continue;
+
             nearest = distance;
-            p.Hazard = new HazardInfo
-            {
-                HasHazard = true,
-                Min = bounds.min,
-                Max = bounds.max,
-                TimeUntilActive = HazardInfo.UnknownTime,
-                TimeUntilSafe = HazardInfo.UnknownTime
-            };
+            p.Hazard = info;
         }
     }
 
+    // csapdához nem tartozó veszély (láva, FallZone) mindig aktív
+    private static HazardInfo Describe(Bounds bounds, Trap trap)
+    {
+        return new HazardInfo
+        {
+            HasHazard = true,
+            Min = bounds.min,
+            Max = bounds.max,
+            IsActive = trap == null || trap.IsDangerous,
+            TimeUntilSafe = trap == null ? float.PositiveInfinity : trap.TimeUntilSafe,
+            EarliestActivation = trap == null ? 0f : trap.TimeUntilReady
+        };
+    }
+
+    private static bool IsHarmlessForever(HazardInfo info)
+    {
+        return !info.IsActive && float.IsPositiveInfinity(info.EarliestActivation);
+    }
+
+    // lila = most veszélyes, narancs = most nem, de még elsülhet
     public void DrawGizmos(BotSenseContext ctx, BotPerception p)
     {
         if (!p.Hazard.HasHazard) return;
 
-        Gizmos.color = SensorCast.DeadlyColor;
+        Gizmos.color = p.Hazard.IsActive ? SensorCast.DeadlyColor : SensorCast.ArmedColor;
         Gizmos.DrawWireCube((p.Hazard.Min + p.Hazard.Max) * 0.5f, p.Hazard.Max - p.Hazard.Min);
     }
 }

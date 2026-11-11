@@ -18,12 +18,29 @@ public abstract class Trap : MonoBehaviour
     
     public bool CanActivate => reusable ? Time.time >= _readyTime : !_used;
 
+    // A csapda mozgása csak ettől az egy időponttól függ, így később elég ezt átküldeni a hálózaton.
+    public float ActivationTime { get; private set; } = float.NegativeInfinity;
+
+    public virtual bool IsDangerous => false;
+    public virtual float TimeUntilSafe => 0f;
+
+    // végtelen, ha a csapda már soha nem süthető el
+    public float TimeUntilReady
+    {
+        get
+        {
+            if (reusable) return Mathf.Max(0f, _readyTime - Time.time);
+            return _used ? float.PositiveInfinity : 0f;
+        }
+    }
+
     public void Activate()
     {
         if (!CanActivate) return;
 
         _used = true;
         _readyTime = Time.time + cooldown;
+        ActivationTime = Time.time;
         OnActivate();
     }
 
@@ -33,6 +50,7 @@ public abstract class Trap : MonoBehaviour
     {
         _used = false;
         _readyTime = 0f;
+        ActivationTime = float.NegativeInfinity;
         OnReset();
     }
 

@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -12,7 +11,14 @@ public class MovingTrap : Trap
     [SerializeField] private Vector2 direction = Vector2.up;
 
     private Vector3 _hiddenPos;
-    private Coroutine _routine;
+    private bool _striking;
+
+    private Vector3 ShownPos => _hiddenPos + (Vector3)direction.normalized * distance;
+    private float StrikeDuration => riseTime + stayTime + lowerTime;
+    private float Elapsed => Time.time - ActivationTime;
+
+    public override bool IsDangerous => Elapsed < StrikeDuration;
+    public override float TimeUntilSafe => Mathf.Max(0f, StrikeDuration - Elapsed);
 
     private void Awake()
     {
@@ -21,34 +27,37 @@ public class MovingTrap : Trap
 
     protected override void OnActivate()
     {
-        if (_routine != null) StopCoroutine(_routine);
-        _routine = StartCoroutine(Strike());
+        _striking = true;
     }
 
     protected override void OnReset()
     {
-        if (_routine != null) StopCoroutine(_routine);
+        _striking = false;
         movingPart.localPosition = _hiddenPos;
     }
 
-    private IEnumerator Strike()
+    private void Update()
     {
-        Vector3 shownPos = _hiddenPos + (Vector3)direction.normalized * distance;
+        if (!_striking) return;
 
-        yield return Move(_hiddenPos, shownPos, riseTime);   // kiugrik
-        yield return new WaitForSeconds(stayTime);           // kint marad
-        yield return Move(shownPos, _hiddenPos, lowerTime);  // visszahúzódik
+        movingPart.localPosition = PositionAt(Elapsed);
+        _striking = IsDangerous;
     }
 
-    private IEnumerator Move(Vector3 from, Vector3 to, float duration)
+    // A hely csak az indítás óta eltelt időtől függ, nem attól, hány képkocka futott le közben.
+    private Vector3 PositionAt(float elapsed)
     {
-        float t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / duration;
-            movingPart.localPosition = Vector3.Lerp(from, to, t);
-            yield return null;   // várj a következő képkockáig
-        }
+        if (elapsed < riseTime)
+            return Vector3.Lerp(_hiddenPos, ShownPos, elapsed / riseTime);
+
+        elapsed -= riseTime;
+        if (elapsed < stayTime)
+            return ShownPos;
+
+        elapsed -= stayTime;
+        if (elapsed < lowerTime)
+            return Vector3.Lerp(ShownPos, _hiddenPos, elapsed / lowerTime);
+
+        return _hiddenPos;
     }
-    
 }
