@@ -40,6 +40,7 @@ public class RunnerController : MonoBehaviour, IRunnerView
     public int WallSide { get; private set; }
     public Vector2 Velocity => _rb.linearVelocity;
     public int AirJumpsLeft => _airJumpsLeft;
+    public MovementSettings Settings => settings;
     
 
     private void Awake()

@@ -1,0 +1,54 @@
+using UnityEngine;
+
+[System.Serializable]
+public class HazardSensor : ISensor
+{
+    // a hatótáv a legnagyobb ugrástáv ennyiszerese
+    [SerializeField] private float rangeMultiplier = 1.2f;
+    // a talp alatt is figyel ennyivel, hogy a padlóba rejtett csapdát is lássa
+    [SerializeField] private float depthBelowFeet = 1f;
+
+    private readonly Collider2D[] _results = new Collider2D[8];
+
+    public void Sense(BotSenseContext ctx, BotPerception p)
+    {
+        Vector2 feet = p.Self.Feet;
+        int facing = p.Self.Facing;
+
+        // a figyelt terület a bot előtt: felfelé addig ér, ameddig a futó feje a legnagyobb ugrásnál feljut
+        float range = p.Self.MaxJumpDistance * rangeMultiplier;
+        float top = p.Self.DoubleJumpHeight + ctx.Settings.StandHeight;
+        Vector2 size = new Vector2(range, top + depthBelowFeet);
+        Vector2 center = feet + new Vector2(facing * range * 0.5f, (top - depthBelowFeet) * 0.5f);
+
+        int count = Physics2D.OverlapBox(center, size, 0f, ctx.HazardFilter, _results);
+
+        p.Hazard = default;
+        float nearest = float.MaxValue;
+
+        for (int i = 0; i < count; i++)
+        {
+            Bounds bounds = _results[i].bounds;
+            float distance = facing > 0 ? bounds.min.x - feet.x : feet.x - bounds.max.x;
+            if (distance >= nearest) continue;
+
+            nearest = distance;
+            p.Hazard = new HazardInfo
+            {
+                HasHazard = true,
+                Min = bounds.min,
+                Max = bounds.max,
+                TimeUntilActive = HazardInfo.UnknownTime,
+                TimeUntilSafe = HazardInfo.UnknownTime
+            };
+        }
+    }
+
+    public void DrawGizmos(BotSenseContext ctx, BotPerception p)
+    {
+        if (!p.Hazard.HasHazard) return;
+
+        Gizmos.color = SensorCast.DeadlyColor;
+        Gizmos.DrawWireCube((p.Hazard.Min + p.Hazard.Max) * 0.5f, p.Hazard.Max - p.Hazard.Min);
+    }
+}
