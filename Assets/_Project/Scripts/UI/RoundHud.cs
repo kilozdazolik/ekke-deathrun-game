@@ -23,13 +23,15 @@ public class RoundHud : MonoBehaviour
         centerText.text = CenterMessage();
 
         if (infoText != null)
-            infoText.text = $"{_game.Round}. kör   Élő futók: {_game.RunnersAlive}/{_game.RunnerCount}";
+            infoText.text = InfoMessage();
     }
 
     private string CenterMessage()
     {
         switch (_game.State)
         {
+            case RoundState.RoleSelect:
+                return "Válassz szerepet\n1 – Futó    2 – Activator";
             case RoundState.Countdown:
                 return Mathf.CeilToInt(_game.TimeLeft).ToString();
             case RoundState.Running:
@@ -37,5 +39,14 @@ public class RoundHud : MonoBehaviour
             default:
                 return _game.Winner == RoundWinner.Runners ? "A futók nyertek!" : "Az activator nyert!";
         }
+    }
+
+    private string InfoMessage()
+    {
+        if (_game.State == RoundState.RoleSelect) return "";
+
+        string role = _game.Role == PlayerRole.Runner ? "Futó" : "Activator";
+        return $"{_game.Round}. kör   {role}   Élő futók: {_game.RunnersAlive}/{_game.RunnerCount}\n"
+               + "R – új kör   Esc – szerepválasztás";
     }
 }

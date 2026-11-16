@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public enum RoundState
 {
+    RoleSelect,
     Countdown,
     Running,
     RoundOver
@@ -16,17 +18,36 @@ public enum RoundWinner
     Activator
 }
 
-// A kör menete: visszaszámlálás → futás → eredmény → új kör.
+public enum PlayerRole
+{
+    Runner,
+    Activator
+}
+
+// Szerepválasztás után a kör menete: visszaszámlálás → futás → eredmény → új kör.
 // A futók nyernek, ha bármelyikük beér; az activator, ha mind meghaltak.
 public class GameManager : MonoBehaviour
 {
+    [Header("Round")]
     [SerializeField] private float countdownSeconds = 3f;
     [SerializeField] private float roundOverSeconds = 4f;
     [SerializeField] private int matchSeed = 12345;
+
+    [Header("Roles")]
+    [SerializeField] private RunnerHealth playerRunner;
+    [SerializeField] private TrapActivator playerActivator;
+    [SerializeField] private ActivatorBot activatorBot;
+    [SerializeField] private CinemachineCamera playerCamera;
+
+    [Header("Keys")]
+    [SerializeField] private Key runnerKey = Key.Digit1;
+    [SerializeField] private Key activatorKey = Key.Digit2;
     [SerializeField] private Key restartKey = Key.R;
+    [SerializeField] private Key roleMenuKey = Key.Escape;
 
     public RoundState State { get; private set; }
     public RoundWinner Winner { get; private set; }
+    public PlayerRole Role { get; private set; }
     public int Round { get; private set; }
     public int RunnerCount => _runners.Count;
     public int RunnersAlive => CountAlive();
@@ -36,52 +57,55 @@ public class GameManager : MonoBehaviour
     public event System.Action<RoundState> StateChanged;
 
     private readonly List<RunnerHealth> _runners = new List<RunnerHealth>();
-    private TrapActivator[] _activators;
+    private TrapActivator[] _activators = System.Array.Empty<TrapActivator>();
     private Trap[] _traps;
     private BotIdentity[] _bots;
     private FinishLine _finish;
     private float _stateStart;
     private float _stateEnd;
 
+    private bool BotDirects => Role == PlayerRole.Runner && activatorBot != null;
+
     private void Awake()
     {
-        _activators = FindObjectsByType<TrapActivator>();
         _traps = FindObjectsByType<Trap>();
         _bots = FindObjectsByType<BotIdentity>();
         _finish = FindAnyObjectByType<FinishLine>();
-
-        // az activator is futó-prefabból készül, de nem versenyez
-        foreach (RunnerHealth runner in FindObjectsByType<RunnerHealth>())
-        {
-            if (runner.GetComponent<TrapActivator>() == null)
-                _runners.Add(runner);
-        }
+        CollectParticipants();
     }
 
     private void OnEnable()
     {
-        foreach (RunnerHealth runner in _runners)
-            runner.Died += OnRunnerDied;
-
         if (_finish != null) _finish.RunnerFinished += OnRunnerFinished;
     }
 
     private void OnDisable()
     {
-        foreach (RunnerHealth runner in _runners)
-            runner.Died -= OnRunnerDied;
-
         if (_finish != null) _finish.RunnerFinished -= OnRunnerFinished;
+        SetDeathListeners(false);
     }
 
     private void Start()
     {
-        StartRound();
+        OpenRoleMenu();
     }
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current[restartKey].wasPressedThisFrame)
+        if (State == RoundState.RoleSelect)
+        {
+            if (Pressed(runnerKey)) ChooseRole(PlayerRole.Runner);
+            else if (Pressed(activatorKey)) ChooseRole(PlayerRole.Activator);
+            return;
+        }
+
+        if (Pressed(roleMenuKey))
+        {
+            OpenRoleMenu();
+            return;
+        }
+
+        if (Pressed(restartKey))
         {
             StartRound();
             return;
@@ -100,6 +124,32 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private void OpenRoleMenu()
+    {
+        SetFrozen(true);
+        Enter(RoundState.RoleSelect, float.PositiveInfinity);
+    }
+
+    // a nem választott szerep játékos-karaktere kikerül a játékból, helyette bot játszik
+    private void ChooseRole(PlayerRole role)
+    {
+        Role = role;
+
+        if (playerRunner != null) playerRunner.gameObject.SetActive(role == PlayerRole.Runner);
+        if (playerActivator != null) playerActivator.gameObject.SetActive(role == PlayerRole.Activator);
+
+        Transform followed = role == PlayerRole.Runner
+            ? playerRunner != null ? playerRunner.transform : null
+            : playerActivator != null ? playerActivator.transform : null;
+
+        if (playerCamera != null && followed != null)
+            playerCamera.Follow = followed;
+
+        CollectParticipants();
+        Round = 0;
+        StartRound();
+    }
+
     private void StartRound()
     {
         Round++;
@@ -113,6 +163,9 @@ public class GameManager : MonoBehaviour
 
         foreach (BotIdentity bot in _bots)
             bot.Reseed(matchSeed + Round);
+
+        if (BotDirects)
+            activatorBot.BeginRound(_runners, matchSeed + Round);
 
         SetFrozen(true);
         Enter(RoundState.Countdown, countdownSeconds);
@@ -139,7 +192,33 @@ public class GameManager : MonoBehaviour
             EndRound(RoundWinner.Runners);
     }
 
-    // Visszaszámlálás alatt és a kör végén senki nem mozoghat és nem süthet el csapdát.
+    // Csak az aktív objektumokat gyűjti, így a kikapcsolt játékos-karakter nem számít.
+    // Az activator is futó-prefabból készül, de nem versenyez.
+    private void CollectParticipants()
+    {
+        SetDeathListeners(false);
+        _runners.Clear();
+
+        foreach (RunnerHealth runner in FindObjectsByType<RunnerHealth>())
+        {
+            if (runner.GetComponent<TrapActivator>() == null)
+                _runners.Add(runner);
+        }
+
+        _activators = FindObjectsByType<TrapActivator>();
+        SetDeathListeners(true);
+    }
+
+    private void SetDeathListeners(bool listen)
+    {
+        foreach (RunnerHealth runner in _runners)
+        {
+            runner.Died -= OnRunnerDied;
+            if (listen) runner.Died += OnRunnerDied;
+        }
+    }
+
+    // Visszaszámlálás alatt, a kör végén és a menüben senki nem mozoghat és nem süthet el csapdát.
     private void SetFrozen(bool frozen)
     {
         foreach (RunnerHealth runner in _runners)
@@ -155,6 +234,9 @@ public class GameManager : MonoBehaviour
             RunnerController body = activator.GetComponent<RunnerController>();
             if (body != null) body.enabled = !frozen;
         }
+
+        if (activatorBot != null)
+            activatorBot.enabled = !frozen && BotDirects;
     }
 
     private void Enter(RoundState state, float duration)
@@ -174,5 +256,10 @@ public class GameManager : MonoBehaviour
         }
 
         return alive;
+    }
+
+    private static bool Pressed(Key key)
+    {
+        return Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
     }
 }

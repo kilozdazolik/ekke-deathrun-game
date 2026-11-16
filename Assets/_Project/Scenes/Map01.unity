@@ -2799,7 +2799,14 @@ MonoBehaviour:
   countdownSeconds: 3
   roundOverSeconds: 4
   matchSeed: 12345
+  playerRunner: {fileID: 1688986922}
+  playerActivator: {fileID: 1331897303}
+  activatorBot: {fileID: 990632724}
+  playerCamera: {fileID: 1862219396}
+  runnerKey: 41
+  activatorKey: 42
   restartKey: 32
+  roleMenuKey: 60
 --- !u!4 &729363788
 Transform:
   m_ObjectHideFlags: 0
@@ -3040,6 +3047,54 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 1d6ac67f13d7c544e9a134cf1e1a3679, type: 3}
+--- !u!1 &990632723
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 990632725}
+  - component: {fileID: 990632724}
+  m_Layer: 0
+  m_Name: ActivatorBot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &990632724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990632723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab570968f432433e9daf0ee5245927c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActivatorBot
+  walkSpeed: 8
+  buttonReach: 1.5
+  triggerDistance: 2
+  reactionDelay: {x: 0.15, y: 0.35}
+--- !u!4 &990632725
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990632723}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.05733, y: -0.31941, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1064160040
 GameObject:
   m_ObjectHideFlags: 0
@@ -3629,6 +3684,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 1d6ac67f13d7c544e9a134cf1e1a3679, type: 3}
+--- !u!114 &1688986922 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2123528668137775709, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
+  m_PrefabInstance: {fileID: 2862853823038573534}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43b2cb4b259b5884f851cd87f149be0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunnerHealth
 --- !u!1 &1862219394
 GameObject:
   m_ObjectHideFlags: 0
@@ -4357,7 +4423,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621943375683570949, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4386,3 +4452,4 @@ SceneRoots:
   - {fileID: 729363788}
   - {fileID: 650933091}
   - {fileID: 227399621}
+  - {fileID: 990632725}
