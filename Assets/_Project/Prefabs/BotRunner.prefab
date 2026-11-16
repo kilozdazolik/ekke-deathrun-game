@@ -258,46 +258,19 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8289117177338981680, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
       insertIndex: -1
-      addedObject: {fileID: -3066433233692763759}
-    - targetCorrespondingSourceObject: {fileID: 8289117177338981680, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1374416473403944529}
     - targetCorrespondingSourceObject: {fileID: 8289117177338981680, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4027498930291164784}
+    - targetCorrespondingSourceObject: {fileID: 8289117177338981680, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5242821188354658561}
   m_SourcePrefab: {fileID: 100100000, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
 --- !u!1 &2197560450343641025 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8289117177338981680, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
   m_PrefabInstance: {fileID: 7887933464573309681}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &-3066433233692763759
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2197560450343641025}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c00e09d63ce2d8340a45c37894c0e57b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BotRunnerInput
-  reactionDelay: {x: 0, y: 0.15}
-  mistakeChance: 0.1
-  doubleJumpDelay: 0.25
-  postJumpGrace: 0.3
-  mistakeCommitTime: 1
-  hazardLayer:
-    serializedVersion: 2
-    m_Bits: 1024
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 256
-  dangerBoxSize: {x: 1, y: 1.6}
-  slideDangerHeight: 0.6
-  lookAhead: 1
-  edgeGiveUpTime: 1
 --- !u!114 &1374416473403944529
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -347,6 +320,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotIdentity
   baseSeed: 12345
+--- !u!114 &5242821188354658561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2197560450343641025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51cd3ed5fee2b4f28980f96f28e4dcef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BotBrain
+  planner:
+    safetyFactor: 0.85
+    gapTakeoffDistance: 0.6
+    hazardWaitDistance: 1.5
+    slideStartDistance: 1.2
+    waitPadding: 0.2
+  jumpTimeout: 3
+  wallGrabDelay: 0.1
+  jumpHoldTime: 0.08
+  stuckCheckInterval: 1.5
+  stuckMinProgress: 0.3
+  backOffTime: 0.4
+  recoverySlideTime: 0.6
 --- !u!4 &2697115258068704815 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5195330671219207390, guid: f57d543f095ec034e8588f2695f6903f, type: 3}

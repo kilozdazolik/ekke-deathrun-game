@@ -19,6 +19,7 @@ public class BotDebugLabel : MonoBehaviour
     private BotSensors _sensors;
     private RunnerHealth _health;
     private BotIdentity _identity;
+    private BotBrain _brain;
     private float _nextRefreshTime;
 
     // Kikapcsolt domain reload mellett a statikus mezők megmaradnának két Play között.
@@ -35,6 +36,7 @@ public class BotDebugLabel : MonoBehaviour
         _sensors = GetComponentInParent<BotSensors>();
         _health = GetComponentInParent<RunnerHealth>();
         _identity = GetComponentInParent<BotIdentity>();
+        _brain = GetComponentInParent<BotBrain>();
 
         if (_sensors == null)
             Debug.LogError($"{name}: nem található BotSensors a szülők között.", this);
@@ -74,6 +76,9 @@ public class BotDebugLabel : MonoBehaviour
             _builder.Append(dead ? "halott" : "célban");
             return;
         }
+
+        if (_brain != null)
+            _builder.Append(_brain.State).Append(" | ");
 
         _builder.Append(p.Self.State).Append(" | ").AppendLine(Stance(p));
 
