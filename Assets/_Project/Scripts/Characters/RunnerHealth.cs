@@ -1,9 +1,9 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class RunnerHealth : MonoBehaviour
 {
     public event System.Action<RunnerHealth> Died;
+    public event System.Action<RunnerHealth> Respawned;
     public bool IsAlive { get; private set; } = true;
 
     [SerializeField] private RunnerController controller;
@@ -40,12 +40,6 @@ public class RunnerHealth : MonoBehaviour
         ragdoll.ResetPose();
         controller.enabled = true;
         IsAlive = true;
-    }
-
-    // IDEIGLENES: teszteléshez R-rel újraéled. Később a GameManager intézi.
-    private void Update()
-    {
-        if (!IsAlive && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-            Respawn();
+        Respawned?.Invoke(this);
     }
 }

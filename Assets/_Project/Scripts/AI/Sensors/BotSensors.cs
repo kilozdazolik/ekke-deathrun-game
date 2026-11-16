@@ -74,7 +74,7 @@ public class BotSensors : MonoBehaviour
 
     private void OnEnable()
     {
-        if (_health != null) _health.Died += OnDied;
+        if (_health != null) _health.Respawned += OnRespawned;
         if (_ctx.Finish != null) _ctx.Finish.RunnerFinished += OnRunnerFinished;
 
         _nextWorldSenseTime = Time.time + _phaseOffset;
@@ -82,7 +82,7 @@ public class BotSensors : MonoBehaviour
 
     private void OnDisable()
     {
-        if (_health != null) _health.Died -= OnDied;
+        if (_health != null) _health.Respawned -= OnRespawned;
         if (_ctx.Finish != null) _ctx.Finish.RunnerFinished -= OnRunnerFinished;
     }
 
@@ -122,8 +122,7 @@ public class BotSensors : MonoBehaviour
             _finished = true;
     }
 
-    // a RunnerHealth ideiglenes R-es újraélesztése után a bot újra a pálya elejéről indul
-    private void OnDied(RunnerHealth runner)
+    private void OnRespawned(RunnerHealth runner)
     {
         _finished = false;
     }

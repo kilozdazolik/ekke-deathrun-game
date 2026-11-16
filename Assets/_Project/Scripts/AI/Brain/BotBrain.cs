@@ -66,6 +66,15 @@ public class BotBrain : MonoBehaviour, IRunnerInput
             return;
         }
 
+        // visszaszámlálás alatt és a kör végén a GameManager kikapcsolja a mozgást
+        if (!_controller.enabled)
+        {
+            Move = 0f;
+            SlideHeld = false;
+            ResetProgress(p);
+            return;
+        }
+
         if (State == BotState.Dead || State == BotState.Finished)
         {
             Enter(BotState.Run);

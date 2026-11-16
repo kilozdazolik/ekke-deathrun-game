@@ -4,6 +4,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-100)]
 public class BotIdentity : MonoBehaviour
 {
+    // csak akkor számít, ha nincs GameManager, ami körönként új magot ad
     [SerializeField] private int baseSeed = 12345;
 
     private static int _spawnCounter;
@@ -21,7 +22,17 @@ public class BotIdentity : MonoBehaviour
     private void Awake()
     {
         Index = _spawnCounter++;
-        // minden bot más sorozatot kap, de futásról futásra ugyanazt
-        Random = new BotRandom(unchecked(baseSeed * 397 ^ Index));
+        Random = new BotRandom(SeedFor(baseSeed));
+    }
+
+    public void Reseed(int roundSeed)
+    {
+        Random.Reseed(SeedFor(roundSeed));
+    }
+
+    // minden bot más sorozatot kap, de ugyanarra a magra mindig ugyanazt
+    private int SeedFor(int seed)
+    {
+        return unchecked(seed * 397 ^ Index);
     }
 }

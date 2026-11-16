@@ -2,9 +2,15 @@
 // és nem keveredik a többi bot vagy a játék többi részének véletlenjével.
 public class BotRandom
 {
-    private readonly System.Random _random;
+    private System.Random _random;
 
     public BotRandom(int seed)
+    {
+        Reseed(seed);
+    }
+
+    // Helyben cseréli a sorozatot, így akinél már megvan a példány, az is az újat kapja.
+    public void Reseed(int seed)
     {
         _random = new System.Random(seed);
     }
