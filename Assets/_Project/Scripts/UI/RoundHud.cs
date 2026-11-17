@@ -8,10 +8,12 @@ public class RoundHud : MonoBehaviour
     [SerializeField] private float goMessageSeconds = 0.8f;
 
     private GameManager _game;
+    private SpectatorCamera _spectator;
 
     private void Awake()
     {
         _game = FindAnyObjectByType<GameManager>();
+        _spectator = FindAnyObjectByType<SpectatorCamera>();
         if (_game == null)
             Debug.LogError($"{name}: nincs GameManager a scene-ben.", this);
     }
@@ -46,7 +48,12 @@ public class RoundHud : MonoBehaviour
         if (_game.State == RoundState.RoleSelect) return "";
 
         string role = _game.Role == PlayerRole.Runner ? "Futó" : "Activator";
-        return $"{_game.Round}. kör   {role}   Élő futók: {_game.RunnersAlive}/{_game.RunnerCount}\n"
-               + "R – új kör   Esc – szerepválasztás";
+        string text = $"{_game.Round}. kör   {role}   Élő futók: {_game.RunnersAlive}/{_game.RunnerCount}\n"
+                      + "R – új kör   Esc – szerepválasztás";
+
+        if (_spectator != null && _spectator.IsSpectating && _spectator.Target != null)
+            text += $"\nNézed: {_spectator.Target.name}   Q/E – váltás";
+
+        return text;
     }
 }

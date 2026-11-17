@@ -53,6 +53,9 @@ public class GameManager : MonoBehaviour
     public int RunnersAlive => CountAlive();
     public float TimeLeft => Mathf.Max(0f, _stateEnd - Time.time);
     public float TimeInState => Time.time - _stateStart;
+    public IReadOnlyList<RunnerHealth> Runners => _runners;
+    public RunnerHealth PlayerRunner => playerRunner;
+    public CinemachineCamera PlayerCamera => playerCamera;
 
     public event System.Action<RoundState> StateChanged;
 
