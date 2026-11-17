@@ -124,14 +124,14 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void OpenRoleMenu()
+    public void OpenRoleMenu()
     {
         SetFrozen(true);
         Enter(RoundState.RoleSelect, float.PositiveInfinity);
     }
 
     // a nem választott szerep játékos-karaktere kikerül a játékból, helyette bot játszik
-    private void ChooseRole(PlayerRole role)
+    public void ChooseRole(PlayerRole role)
     {
         Role = role;
 
@@ -256,6 +256,15 @@ public class GameManager : MonoBehaviour
         }
 
         return alive;
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private static bool Pressed(Key key)

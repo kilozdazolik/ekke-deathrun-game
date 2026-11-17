@@ -31,7 +31,7 @@ public class RoundHud : MonoBehaviour
         switch (_game.State)
         {
             case RoundState.RoleSelect:
-                return "Válassz szerepet\n1 – Futó    2 – Activator";
+                return "";
             case RoundState.Countdown:
                 return Mathf.CeilToInt(_game.TimeLeft).ToString();
             case RoundState.Running:
