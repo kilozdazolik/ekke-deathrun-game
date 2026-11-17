@@ -33,6 +33,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float roundOverSeconds = 4f;
     [SerializeField] private int matchSeed = 12345;
 
+    [Header("Colors")]
+    [SerializeField] private float colorSaturation = 0.65f;
+    [SerializeField] private float colorBrightness = 0.95f;
+
     [Header("Roles")]
     [SerializeField] private RunnerHealth playerRunner;
     [SerializeField] private TrapActivator playerActivator;
@@ -66,6 +70,7 @@ public class GameManager : MonoBehaviour
     private FinishLine _finish;
     private float _stateStart;
     private float _stateEnd;
+    private int _match;
 
     private bool BotDirects => Role == PlayerRole.Runner && activatorBot != null;
 
@@ -149,6 +154,7 @@ public class GameManager : MonoBehaviour
             playerCamera.Follow = followed;
 
         CollectParticipants();
+        AssignColors();
         Round = 0;
         StartRound();
     }
@@ -210,6 +216,24 @@ public class GameManager : MonoBehaviour
 
         _activators = FindObjectsByType<TrapActivator>();
         SetDeathListeners(true);
+    }
+
+    // Egyenletesen elosztott árnyalatok, hogy a futók jól megkülönböztethetők legyenek;
+    // a kiinduló árnyalat a magból és a meccs sorszámából jön: meccsenként más, de ismételhető.
+    private void AssignColors()
+    {
+        _match++;
+        var random = new System.Random(matchSeed + _match * 7919);
+        float offset = (float)random.NextDouble();
+
+        for (int i = 0; i < _runners.Count; i++)
+        {
+            RunnerAppearance appearance = _runners[i].GetComponent<RunnerAppearance>();
+            if (appearance == null) continue;
+
+            float hue = (offset + (float)i / _runners.Count) % 1f;
+            appearance.SetColor(Color.HSVToRGB(hue, colorSaturation, colorBrightness));
+        }
     }
 
     private void SetDeathListeners(bool listen)

@@ -1228,7 +1228,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b21a162dab64f18ad8b097e31d06ca2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StickmanAnimator
-  runner: {fileID: 8122681605120358937}
   facing: {fileID: 6085542589001160153}
   torso: {fileID: 2068682433475851236}
   head: {fileID: 8671205333189899974}
@@ -2215,6 +2214,7 @@ GameObject:
   - component: {fileID: 8621943375683570949}
   - component: {fileID: 8122681605120358937}
   - component: {fileID: 2123528668137775709}
+  - component: {fileID: -4381152434715796826}
   m_Layer: 9
   m_Name: Runner
   m_TagString: Untagged
@@ -2355,6 +2355,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunnerHealth
   controller: {fileID: 8122681605120358937}
   ragdoll: {fileID: 5491976890421821747}
+--- !u!114 &-4381152434715796826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289117177338981680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3a645710ed6c4f66adcf72dbd512903, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunnerAppearance
 --- !u!1 &8401036554253885262
 GameObject:
   m_ObjectHideFlags: 0
