@@ -20,8 +20,12 @@ public class BotSensors : MonoBehaviour
     [SerializeField] private HazardSensor hazard = new HazardSensor();
     [SerializeField] private SuspiciousSpotSensor suspicious = new SuspiciousSpotSensor();
 
+    // a friss mérés; a bot ezt nem látja, csak a késleltetett Perceived-et
     public BotPerception Current { get; } = new BotPerception();
+    public BotPerception Perceived { get; } = new BotPerception();
+    public float ReactionDelay { get; private set; }
 
+    private readonly PerceptionDelay _delay = new PerceptionDelay();
     private readonly GoalSensor _goal = new GoalSensor();
     private readonly SelfSensor _self = new SelfSensor();
     private readonly HeadroomSensor _headroom = new HeadroomSensor();
@@ -30,6 +34,7 @@ public class BotSensors : MonoBehaviour
     private ISensor[] _worldSensors;
 
     private BotSenseContext _ctx;
+    private BotIdentity _identity;
     private RunnerHealth _health;
     private float _phaseOffset;
     private float _nextWorldSenseTime;
@@ -47,6 +52,7 @@ public class BotSensors : MonoBehaviour
     {
         RunnerController controller = GetComponent<RunnerController>();
         _health = GetComponent<RunnerHealth>();
+        _identity = GetComponent<BotIdentity>();
 
         _ctx = new BotSenseContext
         {
@@ -69,7 +75,12 @@ public class BotSensors : MonoBehaviour
         _worldSensors = new ISensor[] { ground, terrain, _headroom, obstacle, walls, hazard, suspicious };
 
         // minden bot egy fizikai lépéssel később kezd, hogy ne ugyanabban a lépésben vessenek sugarat
-        _phaseOffset = (GetComponent<BotIdentity>().Index * Time.fixedDeltaTime) % Interval;
+        _phaseOffset = (_identity.Index * Time.fixedDeltaTime) % Interval;
+    }
+
+    private void Start()
+    {
+        BeginLife();
     }
 
     private void OnEnable()
@@ -92,6 +103,7 @@ public class BotSensors : MonoBehaviour
         if (!alive || _finished)
         {
             Current.IsSensing = false;
+            Perceived.IsSensing = false;
             return;
         }
 
@@ -100,14 +112,33 @@ public class BotSensors : MonoBehaviour
 
         Run(_instantSensors);
 
-        if (Time.time < _nextWorldSenseTime) return;
+        if (Time.time >= _nextWorldSenseTime)
+        {
+            Run(_worldSensors);
+            _delay.Push(Current, MeasurementScale());
 
-        Run(_worldSensors);
+            _nextWorldSenseTime += Interval;
+            // hosszabb kihagyás (például halál) után nem pótoljuk be a kimaradt köröket
+            if (_nextWorldSenseTime < Time.time)
+                _nextWorldSenseTime = Time.time + Interval;
+        }
 
-        _nextWorldSenseTime += Interval;
-        // hosszabb kihagyás (például halál) után nem pótoljuk be a kimaradt köröket
-        if (_nextWorldSenseTime < Time.time)
-            _nextWorldSenseTime = Time.time + Interval;
+        _delay.Compose(Current, ReactionDelay, Perceived);
+    }
+
+    // Újraéledéskor a profilból sorsol; a GameManager előtte már újramagozta a véletlent.
+    private void BeginLife()
+    {
+        BotProfile profile = _identity.Profile;
+        ReactionDelay = _identity.Random.Range(profile.ReactionTime.x, profile.ReactionTime.y);
+        _ctx.SightMultiplier = profile.SightMultiplier;
+        _delay.Clear();
+    }
+
+    private float MeasurementScale()
+    {
+        float noise = _identity.Profile.MeasurementNoise;
+        return 1f + _identity.Random.Range(-noise, noise);
     }
 
     private void Run(ISensor[] sensors)
@@ -125,6 +156,7 @@ public class BotSensors : MonoBehaviour
     private void OnRespawned(RunnerHealth runner)
     {
         _finished = false;
+        BeginLife();
     }
 
     private static ContactFilter2D MakeFilter(LayerMask layers, bool includeTriggers)

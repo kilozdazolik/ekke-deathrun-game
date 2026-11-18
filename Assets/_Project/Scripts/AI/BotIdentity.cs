@@ -6,11 +6,19 @@ public class BotIdentity : MonoBehaviour
 {
     // csak akkor számít, ha nincs GameManager, ami körönként új magot ad
     [SerializeField] private int baseSeed = 12345;
+    // a GameManager felülírhatja; üresen az alapprofil
+    [SerializeField] private BotProfile profile;
 
     private static int _spawnCounter;
 
     public int Index { get; private set; }
     public BotRandom Random { get; private set; }
+    public BotProfile Profile => profile != null ? profile : BotProfile.Default;
+
+    public void SetProfile(BotProfile newProfile)
+    {
+        profile = newProfile;
+    }
 
     // Kikapcsolt domain reload mellett a statikus mező megmaradna két Play között.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

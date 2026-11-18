@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e616f75f9c7a40e9ad4a1513b62cddb, type: 3}
+  m_Name: Average
+  m_EditorClassIdentifier: Assembly-CSharp::BotProfile
+  <ReactionTime>k__BackingField: {x: 0.2, y: 0.35}
+  <MeasurementNoise>k__BackingField: 0.05
+  <SightMultiplier>k__BackingField: 1
+  <Inaccuracy>k__BackingField: 0.25
+  <Courage>k__BackingField: 0.5
+  <Patience>k__BackingField: 1.5
+  <MapKnowledge>k__BackingField: 0.5

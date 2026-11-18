@@ -51,7 +51,7 @@ public class BotDebugLabel : MonoBehaviour
         _nextRefreshTime = Time.time + refreshInterval;
 
         _builder.Clear();
-        Write(_sensors.Current);
+        Write(_sensors.Perceived);
         _text.SetText(_builder);
     }
 
@@ -68,7 +68,11 @@ public class BotDebugLabel : MonoBehaviour
     private void Write(BotPerception p)
     {
         if (_identity != null)
-            _builder.Append('#').Append(_identity.Index).Append(' ');
+        {
+            _builder.Append('#').Append(_identity.Index).Append(' ')
+                .Append(_identity.Profile.name).Append(' ')
+                .Append(_sensors.ReactionDelay.ToString("0.00")).AppendLine("s");
+        }
 
         if (!p.IsSensing)
         {

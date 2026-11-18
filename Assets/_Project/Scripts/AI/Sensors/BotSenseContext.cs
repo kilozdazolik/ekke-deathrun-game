@@ -11,6 +11,7 @@ public class BotSenseContext
     public FinishLine Finish { get; set; }
     public Trap[] Traps { get; set; }
     public DeathMemory Deaths { get; set; }
+    public float SightMultiplier { get; set; } = 1f;
 
     public ContactFilter2D GroundFilter { get; set; }
     public ContactFilter2D HazardFilter { get; set; }

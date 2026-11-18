@@ -12,7 +12,7 @@ public class TerrainSensor : ISensor
     public void Sense(BotSenseContext ctx, BotPerception p)
     {
         float step = Mathf.Max(spacing, 0.1f);
-        float range = p.Self.MaxJumpDistance * rangeMultiplier;
+        float range = p.Self.MaxJumpDistance * rangeMultiplier * ctx.SightMultiplier;
         int count = Mathf.Min(Mathf.CeilToInt(range / step), p.Terrain.Length);
 
         Vector2 feet = p.Self.Feet;

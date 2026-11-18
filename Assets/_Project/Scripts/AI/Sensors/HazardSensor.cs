@@ -16,7 +16,7 @@ public class HazardSensor : ISensor
         int facing = p.Self.Facing;
 
         // a figyelt terület a bot előtt: felfelé addig ér, ameddig a futó feje a legnagyobb ugrásnál feljut
-        float range = p.Self.MaxJumpDistance * rangeMultiplier;
+        float range = p.Self.MaxJumpDistance * rangeMultiplier * ctx.SightMultiplier;
         float top = p.Self.DoubleJumpHeight + ctx.Settings.StandHeight;
         Vector2 size = new Vector2(range, top + depthBelowFeet);
         Vector2 center = feet + new Vector2(facing * range * 0.5f, (top - depthBelowFeet) * 0.5f);

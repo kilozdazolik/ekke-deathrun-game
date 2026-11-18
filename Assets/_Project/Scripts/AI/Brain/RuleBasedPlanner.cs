@@ -17,11 +17,32 @@ public class RuleBasedPlanner : IBotPlanner
     private const float HeadMargin = 0.15f;
     private const float LandingInset = 0.3f;
     private const float FloorTolerance = 0.1f;
+    private const float MinTriggerDistance = 0.05f;
+
+    private BotProfile _profile;
+    private BotRandom _random;
+    // pozitív = korábban cselekszik, negatív = később; akciónként újrasorsolva
+    private float _timingOffset;
+
+    public void Begin(BotProfile profile, BotRandom random)
+    {
+        _profile = profile;
+        _random = random;
+        RollTiming();
+    }
 
     public BotDecision Plan(BotPerception p, MovementSettings settings, float gravity)
     {
         if (!p.Self.IsGrounded) return BotDecision.None;
 
+        BotDecision decision = Decide(p, settings, gravity);
+        if (decision.HasAction) RollTiming();
+
+        return decision;
+    }
+
+    private BotDecision Decide(BotPerception p, MovementSettings settings, float gravity)
+    {
         JumpModel jump = new JumpModel(settings, gravity, p.Self.JumpHeight);
 
         if (TryWaitForHazard(p, out BotDecision decision)) return decision;
@@ -30,6 +51,18 @@ public class RuleBasedPlanner : IBotPlanner
         if (TrySlideUnder(p, settings, out decision)) return decision;
 
         return BotDecision.None;
+    }
+
+    // Akciónként sorsol, nem képkockánként: különben a sok sorsolásból mindig a legkorábbi nyerne.
+    private void RollTiming()
+    {
+        float inaccuracy = _profile != null ? _profile.Inaccuracy : 0f;
+        _timingOffset = _random != null ? _random.Range(-inaccuracy, inaccuracy) : 0f;
+    }
+
+    private float Trigger(float distance)
+    {
+        return Mathf.Max(MinTriggerDistance, distance + _timingOffset);
     }
 
     // Csak ideiglenes veszélyre vár; az állandót (láva) a terepminták szakadéknak látják.
@@ -59,7 +92,7 @@ public class RuleBasedPlanner : IBotPlanner
 
         float step = Ahead(p, p.Terrain[0].Point.x);
         float edge = Ahead(p, p.Terrain[first].Point.x) - step * 0.5f;
-        if (edge > gapTakeoffDistance) return false;
+        if (edge > Trigger(gapTakeoffDistance)) return false;
 
         int landing = FirstLandingAfter(p, first);
         if (landing < 0)
@@ -101,7 +134,7 @@ public class RuleBasedPlanner : IBotPlanner
             float takeoff = jump.TakeoffFor(extra, height);
             if (float.IsNaN(takeoff)) continue;
 
-            if (distance > takeoff + BodyHalfWidth + SenseLag) return false;
+            if (distance > Trigger(takeoff + BodyHalfWidth + SenseLag)) return false;
 
             decision = new BotDecision(extra == 0 ? BotAction.Jump : BotAction.DoubleJump);
             return true;
@@ -132,7 +165,7 @@ public class RuleBasedPlanner : IBotPlanner
             end = Mathf.Max(end, distance);
         }
 
-        if (start > slideStartDistance) return false;
+        if (start > Trigger(slideStartDistance)) return false;
 
         // túl hosszan tartani nem baj: plafon alatt a futó úgysem áll fel
         decision = new BotDecision(BotAction.Slide, end / settings.MoveSpeed + 0.3f);

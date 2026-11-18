@@ -37,6 +37,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float colorSaturation = 0.65f;
     [SerializeField] private float colorBrightness = 0.95f;
 
+    [Header("Bots")]
+    // meccsenként keverve kapják a botok; üresen mindegyik a saját vagy az alapprofilját használja
+    [SerializeField] private BotProfile[] botProfiles;
+
     [Header("Roles")]
     [SerializeField] private RunnerHealth playerRunner;
     [SerializeField] private TrapActivator playerActivator;
@@ -155,6 +159,7 @@ public class GameManager : MonoBehaviour
 
         CollectParticipants();
         AssignColors();
+        AssignProfiles();
         Round = 0;
         StartRound();
     }
@@ -167,11 +172,12 @@ public class GameManager : MonoBehaviour
         foreach (Trap trap in _traps)
             trap.ResetTrap();
 
-        foreach (RunnerHealth runner in _runners)
-            runner.Respawn();
-
+        // előbb a mag: a botok újraéledéskor már ebből sorsolnak
         foreach (BotIdentity bot in _bots)
             bot.Reseed(matchSeed + Round);
+
+        foreach (RunnerHealth runner in _runners)
+            runner.Respawn();
 
         if (BotDirects)
             activatorBot.BeginRound(_runners, matchSeed + Round);
@@ -234,6 +240,23 @@ public class GameManager : MonoBehaviour
             float hue = (offset + (float)i / _runners.Count) % 1f;
             appearance.SetColor(Color.HSVToRGB(hue, colorSaturation, colorBrightness));
         }
+    }
+
+    // Keverés után sorban osztja ki, így minden profil előfordul, ha van elég bot.
+    private void AssignProfiles()
+    {
+        if (botProfiles == null || botProfiles.Length == 0) return;
+
+        var random = new System.Random(matchSeed + _match * 104729);
+        BotProfile[] order = (BotProfile[])botProfiles.Clone();
+        for (int i = order.Length - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+            (order[i], order[j]) = (order[j], order[i]);
+        }
+
+        for (int i = 0; i < _bots.Length; i++)
+            _bots[i].SetProfile(order[i % order.Length]);
     }
 
     private void SetDeathListeners(bool listen)

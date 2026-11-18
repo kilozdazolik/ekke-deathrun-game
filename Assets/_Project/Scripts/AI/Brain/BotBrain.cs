@@ -27,6 +27,7 @@ public class BotBrain : MonoBehaviour, IRunnerInput
 
     private IBotPlanner _planner;
     private BotSensors _sensors;
+    private BotIdentity _identity;
     private RunnerController _controller;
     private RunnerHealth _health;
     private Rigidbody2D _body;
@@ -51,14 +52,40 @@ public class BotBrain : MonoBehaviour, IRunnerInput
     {
         _planner = planner;
         _sensors = GetComponent<BotSensors>();
+        _identity = GetComponent<BotIdentity>();
         _controller = GetComponent<RunnerController>();
         _health = GetComponent<RunnerHealth>();
         _body = GetComponent<Rigidbody2D>();
     }
 
+    private void OnEnable()
+    {
+        if (_health != null) _health.Respawned += OnRespawned;
+    }
+
+    private void OnDisable()
+    {
+        if (_health != null) _health.Respawned -= OnRespawned;
+    }
+
+    private void Start()
+    {
+        BeginLife();
+    }
+
+    private void OnRespawned(RunnerHealth runner)
+    {
+        BeginLife();
+    }
+
+    private void BeginLife()
+    {
+        _planner.Begin(_identity.Profile, _identity.Random);
+    }
+
     private void Update()
     {
-        BotPerception p = _sensors.Current;
+        BotPerception p = _sensors.Perceived;
 
         if (!p.IsSensing)
         {
@@ -267,6 +294,6 @@ public class BotBrain : MonoBehaviour, IRunnerInput
 
         BotHint hint = other.GetComponent<BotHint>();
         if (hint != null)
-            Execute(new BotDecision(hint.Action, hint.Duration), _sensors.Current);
+            Execute(new BotDecision(hint.Action, hint.Duration), _sensors.Perceived);
     }
 }

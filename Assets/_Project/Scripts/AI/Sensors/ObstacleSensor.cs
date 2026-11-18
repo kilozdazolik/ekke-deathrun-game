@@ -14,7 +14,7 @@ public class ObstacleSensor : ISensor
     public void Sense(BotSenseContext ctx, BotPerception p)
     {
         MovementSettings s = ctx.Settings;
-        float range = Range(p);
+        float range = Range(ctx, p);
 
         // két sugár a guggolómagasság alatt, kettő a guggoló- és az állómagasság között
         float low = NearestOfTwo(ctx, p, range,
@@ -40,9 +40,9 @@ public class ObstacleSensor : ISensor
         };
     }
 
-    private float Range(BotPerception p)
+    private float Range(BotSenseContext ctx, BotPerception p)
     {
-        return p.Self.MaxJumpDistance * rangeMultiplier;
+        return p.Self.MaxJumpDistance * rangeMultiplier * ctx.SightMultiplier;
     }
 
     private static float NearestOfTwo(BotSenseContext ctx, BotPerception p, float range,
@@ -87,7 +87,7 @@ public class ObstacleSensor : ISensor
         if (!p.Obstacle.HasObstacle)
         {
             Gizmos.color = Color.green;
-            Gizmos.DrawLine(from, from + Vector3.right * p.Self.Facing * Range(p));
+            Gizmos.DrawLine(from, from + Vector3.right * p.Self.Facing * Range(ctx, p));
             return;
         }
 

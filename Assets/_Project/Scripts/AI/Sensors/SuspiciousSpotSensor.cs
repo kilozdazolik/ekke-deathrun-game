@@ -11,7 +11,7 @@ public class SuspiciousSpotSensor : ISensor
 
     public void Sense(BotSenseContext ctx, BotPerception p)
     {
-        float range = p.Self.MaxJumpDistance * rangeMultiplier;
+        float range = p.Self.MaxJumpDistance * rangeMultiplier * ctx.SightMultiplier;
         SuspiciousInfo info = default;
 
         float nearestTrap = range;
