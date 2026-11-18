@@ -133,6 +133,12 @@ public class BotSensors : MonoBehaviour
         ReactionDelay = _identity.Random.Range(profile.ReactionTime.x, profile.ReactionTime.y);
         _ctx.SightMultiplier = profile.SightMultiplier;
         _delay.Clear();
+
+        if (_ctx.KnownTraps == null || _ctx.KnownTraps.Length != _ctx.Traps.Length)
+            _ctx.KnownTraps = new bool[_ctx.Traps.Length];
+
+        for (int i = 0; i < _ctx.KnownTraps.Length; i++)
+            _ctx.KnownTraps[i] = _identity.Random.Chance(profile.MapKnowledge);
     }
 
     private float MeasurementScale()

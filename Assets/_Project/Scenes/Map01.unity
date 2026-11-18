@@ -3172,6 +3172,10 @@ MonoBehaviour:
   matchSeed: 12345
   colorSaturation: 0.65
   colorBrightness: 0.95
+  botProfiles:
+  - {fileID: 11400000, guid: 91f62710f51cf42968324ad509a67be5, type: 2}
+  - {fileID: 11400000, guid: 18b5389a5c023440e93560492fa2c405, type: 2}
+  - {fileID: 11400000, guid: 5e1d5aca778bd4641ad033d2b4ccffa9, type: 2}
   playerRunner: {fileID: 1688986922}
   playerActivator: {fileID: 1331897303}
   activatorBot: {fileID: 990632724}

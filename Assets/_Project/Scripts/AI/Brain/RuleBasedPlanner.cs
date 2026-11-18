@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Talajon állva eldönti, kell-e most ugrani, csúszni vagy várni. Levegőben nem dönt.
@@ -11,6 +12,12 @@ public class RuleBasedPlanner : IBotPlanner
     [SerializeField] private float slideStartDistance = 1.2f;
     [SerializeField] private float waitPadding = 0.2f;
 
+    [Header("Caution")]
+    // ilyen messze a gyanús hely előtt dönti el, hogy megáll-e
+    [SerializeField] private float cautionDistance = 2.5f;
+    // az egymáshoz ennyire közeli gyanús helyek egynek számítanak
+    [SerializeField] private float spotRadius = 1.5f;
+
     private const float BodyHalfWidth = 0.35f;
     // a szenzorok 20 Hz-en frissülnek, ennyit halad a futó két mérés között
     private const float SenseLag = 0.4f;
@@ -23,11 +30,14 @@ public class RuleBasedPlanner : IBotPlanner
     private BotRandom _random;
     // pozitív = korábban cselekszik, negatív = később; akciónként újrasorsolva
     private float _timingOffset;
+    // ahol már döntött a megállásról, ott ebben az életben nem dönt újra
+    private readonly List<float> _handledSpots = new List<float>();
 
     public void Begin(BotProfile profile, BotRandom random)
     {
         _profile = profile;
         _random = random;
+        _handledSpots.Clear();
         RollTiming();
     }
 
@@ -46,6 +56,7 @@ public class RuleBasedPlanner : IBotPlanner
         JumpModel jump = new JumpModel(settings, gravity, p.Self.JumpHeight);
 
         if (TryWaitForHazard(p, out BotDecision decision)) return decision;
+        if (TryBeCautious(p, out decision)) return decision;
         if (TryCrossGap(p, jump, out decision)) return decision;
         if (TryClearObstacle(p, jump, out decision)) return decision;
         if (TrySlideUnder(p, settings, out decision)) return decision;
@@ -80,6 +91,56 @@ public class RuleBasedPlanner : IBotPlanner
 
         decision = new BotDecision(BotAction.Wait, hazard.TimeUntilSafe + waitPadding);
         return true;
+    }
+
+    // Ahol már meghalt valaki, vagy ahol tud egy élesített csapdáról, ott a gyávább bot megáll,
+    // és kivárja, hátha az activator elsüti előtte. Ha elsüti, a TryWaitForHazard várja ki.
+    private bool TryBeCautious(BotPerception p, out BotDecision decision)
+    {
+        decision = BotDecision.None;
+        if (_profile == null || _random == null) return false;
+
+        SuspiciousInfo suspicious = p.Suspicious;
+
+        if (suspicious.HasDeathSpot &&
+            TryStopBefore(p, suspicious.DeathSpot.x, DeathSpotWaitChance(suspicious.DeathCount), out decision))
+            return true;
+
+        if (suspicious.HasTrap &&
+            TryStopBefore(p, suspicious.TrapPosition.x, 1f - _profile.Courage, out decision))
+            return true;
+
+        return false;
+    }
+
+    // minél többen haltak meg ott, annál valószínűbb, hogy megáll
+    private float DeathSpotWaitChance(int deathCount)
+    {
+        return (1f - _profile.Courage) * Mathf.Min(1f, 0.5f + 0.25f * deathCount);
+    }
+
+    private bool TryStopBefore(BotPerception p, float spotX, float chance, out BotDecision decision)
+    {
+        decision = BotDecision.None;
+
+        float distance = Ahead(p, spotX);
+        if (distance <= 0f || distance > cautionDistance || WasHandled(spotX)) return false;
+
+        _handledSpots.Add(spotX);
+        if (!_random.Chance(chance)) return false;
+
+        decision = new BotDecision(BotAction.Wait, _profile.Patience * _random.Range(0.5f, 1f));
+        return true;
+    }
+
+    private bool WasHandled(float spotX)
+    {
+        for (int i = 0; i < _handledSpots.Count; i++)
+        {
+            if (Mathf.Abs(_handledSpots[i] - spotX) <= spotRadius) return true;
+        }
+
+        return false;
     }
 
     private bool TryCrossGap(BotPerception p, JumpModel jump, out BotDecision decision)

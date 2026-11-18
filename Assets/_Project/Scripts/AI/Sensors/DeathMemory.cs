@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Hol haltak meg futók. Minden bot ugyanazt a példányt olvassa, így tanulnak egymástól.
-// Egyelőre senki nem tölti; a GameManager fogja.
+// A GameManager tölti halálkor, és új meccsnél üríti; körök között megmarad.
 public class DeathMemory
 {
     public static DeathMemory Shared { get; private set; } = new DeathMemory();

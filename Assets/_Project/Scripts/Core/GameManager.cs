@@ -160,6 +160,7 @@ public class GameManager : MonoBehaviour
         CollectParticipants();
         AssignColors();
         AssignProfiles();
+        DeathMemory.Shared.Clear();
         Round = 0;
         StartRound();
     }

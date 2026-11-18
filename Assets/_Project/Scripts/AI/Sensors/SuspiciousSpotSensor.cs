@@ -15,9 +15,10 @@ public class SuspiciousSpotSensor : ISensor
         SuspiciousInfo info = default;
 
         float nearestTrap = range;
-        foreach (Trap trap in ctx.Traps)
+        for (int i = 0; i < ctx.Traps.Length; i++)
         {
-            if (!trap.CanActivate) continue;
+            Trap trap = ctx.Traps[i];
+            if (!trap.CanActivate || !ctx.KnowsTrap(i)) continue;
 
             Vector2 position = trap.transform.position;
             float distance = DistanceAhead(p, position);
