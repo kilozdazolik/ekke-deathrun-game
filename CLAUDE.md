@@ -1,0 +1,129 @@
+# CLAUDE.md – ekke-deathrun-game
+
+Átadó (handover) dokumentum Claude Code számára. A repo gyökerében van, így Claude Code minden munkamenet elején automatikusan beolvassa.
+
+## 1. A projekt
+
+- **Mi ez:** 2D stickman deathrun játék Unityben. Egyetemi beadandó (határidő kb. december eleje), később esetleg Steam-kiadás.
+- **Játékmenet:** futók (játékos vagy bot) egy hosszú, oldalra görgető pályán futnak a cél felé; egy activator a pálya alatti folyosón járva, gombokkal csapdákat süt el. Klasszikus győzelem: ha legalább egy futó beér, a futók nyernek.
+- **Beadandó = egyjátékos** (játékos + botok). Multiplayer később, de a kód már most úgy készül, hogy hozzáadható legyen (lásd 5. pont).
+- **Részletes terv:** a projektterv egy Claude Docs dokumentumban van (game design, architektúra, ütemterv, bot-architektúra, multiplayer-szemlélet). Ha kérdés van a szándékról, kérdezz rá.
+
+## 2. Együttműködési szabályok (fontos)
+
+- A felhasználóval magyarul kommunikálj, lazán, tegezve.
+- **Tanulási projekt.** A felhasználó C#/backend fejlesztő, Unityben kezdő. Kódolj blokkonként, minden blokk után rövid magyarázattal (mit csinál és miért). Ne írj át nagy részeket magyarázat nélkül. Ha egy mintát már ismer, írhatsz többet egyben.
+- **Clean code, kevés komment.** Komment csak oda kerüljön, ahol a kód magától nem érthető (nem nyilvánvaló „miért”, fizikai képlet, Unity-sajátosság). A magyarázat a chatbe való, nem a forrásba. Kövesd a projekt meglévő szerkezetét és konvencióit.
+- Ha kell komment, **mindig a kódsor fölé**, saját sorba. Soha ne a sor végére.
+- Commit üzenetekbe és PR-leírásokba **soha ne írj `Co-Authored-By: Claude`** vagy más AI-hivatkozást.
+- **Scene-, prefab- és asset-fájlokat (`.unity`, `.prefab`, `.asset`) ne szerkessz kézzel.** Ezeket a felhasználó a Unity Editorban állítja be; te írd le lépésenként, mit kell kattintania.
+- Ne generálj `.meta` fájlokat kézzel; ezeket a Unity készíti.
+- Előbb működjön, utána legyen szép: a csiszolás az 5. hét feladata.
+
+## 3. Technikai környezet
+
+- **Unity:** Unity 6.6, Universal 2D (URP) sablon. A repóban `6000.6.0f1` szerepel; a Macen `6000.6.8f1` (Apple Silicon) van telepítve, és a projekt helyben erre frissült (patch-verzió, kompatibilis). A verzióváltást (`ProjectVersion.txt`, `Packages/manifest.json`, `packages-lock.json`) csak akkor commitold, ha minden gép átállt a `6000.6.8f1`-re. Ellenőrizd: `ProjectSettings/ProjectVersion.txt`.
+- **Csomagok:** Input System, Cinemachine (3.x), 2D Tilemap Editor + Extras, 2D Animation, TextMeshPro (Unity 6-ban a `com.unity.ugui` része).
+- **Gépek:**
+  - Windows desktop (eddigi fő gép, Rider-rel).
+  - MacBook M1, 8 GB RAM – mostantól VS Code-dal (Rider helyett, a memória miatt).
+  - Dell laptop Ubuntuval (alkalomszerűen).
+- **Git:** privát GitHub repo (`ekke-deathrun-game`). A munka a **`project-setup`** ágon folyik; a `main` csak az „Initial check-in” commitot tartalmazza. Unity `.gitignore`, `.idea/` kizárva.
+- **Git LFS használatban van:** a `.gitattributes` a képeket (`*.png` stb.), hangokat, 3D modelleket LFS-sel tárolja. Minden gépen kell a `git lfs install`, különben a képek helyett csak 129 bájtos pointer-fájlok jönnek le (Macen: `brew install git-lfs`, `git lfs install`, `git lfs pull`).
+
+## 4. Kódbázis állapota (2026. nov. 10.)
+
+Minden saját kód: `Assets/_Project/`. Mappák: `Scripts/{Core,Characters,Traps,AI,UI,Camera}`, `Prefabs`, `Art` (`Stickman`, `Tiles`), `Audio`, `Animations`, `Input`, `Scenes` (`Map01`).
+
+### Mozgás és karakter (`Scripts/Characters`)
+
+- `IRunnerInput` – Move (float), JumpPressed (egy képkocka), SlideHeld.
+- `PlayerRunnerInput` – billentyűzetről (GameControls, `Runner` action map).
+- `RunnerController` – futás, ugrás, dupla ugrás, guggolás/csúszás állapotgép (`RunnerState`: Normal, Crouching, Sliding), long jump (csúszásból), falfogás `AnimationCurve`-vel, falugrás. Publikus állapot: `State`, `IsGrounded`, `IsOnWall`, `WallSide`, `Velocity`, `AirJumpsLeft`. A talajellenőrző metódus neve `CheckGrounded()`.
+- `RunnerHealth` – halál (`Died` esemény), ragdoll indítás, ideiglenes újraéledés R-rel.
+- `StickmanAnimator` – procedurális animáció (pózok, SmoothDamp, szaltó, landolás); a felhasználó módosította.
+- `StickmanRagdoll` – halálkor a testrészek Rigidbody2D-i bekapcsolnak (HingeJoint2D-k).
+- `IActivatorInput`, `PlayerActivatorInput` – activator input (`Activator` action map, E).
+
+### Csapdák (`Scripts/Traps`)
+
+- `Trap` – absztrakt alaposztály (Template Method): egyszer használatos vagy újratöltős, `CanActivate`, `Activate()`, `protected abstract OnActivate()`, `ResetTrap()` + `virtual OnReset()`, `button` (gomb a folyosón, `ButtonPosition`), `[ContextMenu("Test Activate")]`.
+- `MovingTrap` – egy script a tüskére és a présre (irány + távolság); jelenleg coroutine-nal mozog.
+- `TrapdoorTrap` – a padló collidere és renderere kikapcsol.
+- `KillZone` – trigger, megöli a futót (`GetComponentInParent<RunnerHealth>`).
+- `TrapActivator` – a legközelebbi, még használható csapda gombját keresi hatótávon belül.
+
+### Botok (`Scripts/AI`)
+
+- `BotHint` (+ `BotAction` enum) – jelzők a pályán.
+- `BotRunnerInput` – jelzők + egyszerű veszély- és szakadékérzékelés. Ezt fogjuk leváltani az új bot-architektúrára.
+
+### Egyéb
+
+- Input Actions: `Input/GameControls` (generált C# osztály).
+- Layerek: Ground (8), Runner (9), Hazard (10); a Runner–Runner ütközés ki van kapcsolva.
+- Prefabok: `Runner`, `BotRunner` (prefab-változat).
+- Kamera: Cinemachine 2D.
+
+**Ismert technikai adósság:** a RunnerController nagy (később szétszedni); a névterek nem egységesek; a régi kikapcsolt `Capsule` placeholder törölhető a Runner alól; a `TrapActivator` elavult `FindObjectsByType(FindObjectsSortMode)` hívást használ (CS0618 warning).
+
+## 5. Elfogadott architektúra-döntések
+
+**Bot-architektúra:** Navigáció (Start/Finish/útvonalpontok) → Szenzorok (raycastok: talaj, terepprofil, akadályprofil, fejtér, falpár, veszély, gyanús helyek, saját állapot, cél) → késleltetett észlelés (a külvilág 0,2–0,35 s-mal késve, a saját test azonnal) → Tervező (először szabályok, később röppálya-szimuláció, Strategy interfész mögött) → Állapotgép (Run, Jump, Slide, Wait, WallHold, Stuck, Dead, Finished) → `IRunnerInput`.
+
+Botprofil (ScriptableObject): reakcióidő, pontatlanság, mérési szórás, bátorság, türelem, pályaismeret, látótávolság-szorzó. A botok tanulnak egymástól (ahol egy bot meghalt, ott óvatosabbak). A BotHint csak ritka felülírás. Az activator bot test nélküli „rendező”, szimulált gombséta-idővel és reakcióidővel.
+
+**Multiplayer-szemlélet:** a kliens dönt a saját mozgásáról, a szerver a csapdákról, halálról, körről és botokról. Előkészítés: időalapú csapdák (indítás ideje + képlet a coroutine helyett); `IRunnerView` interfész az animátornak; input fizikai lépésenként egy csomagban; botonként magos (seed) véletlen; a szimuláció és a megjelenítés szétválasztva.
+
+## 6. Hol tartunk (2026. nov. 18.)
+
+Részletes átadó: Claude Docs, „ekke-deathrun-game – hol tartunk”: https://claude.ai/artifact/1Upupu39dGj33q5CFKmt8d (a nov. 16-i állapot; Claude Code-ból nem mindig olvasható, ilyenkor ez a fájl a mérvadó).
+
+**Kész** (mind beolvasztva a `project-setup`-ba):
+1. `MovementSettings` (`a4d767f`), 2. `IRunnerView` (`f643d18`), 3. bot-szenzorok + debug-címke (`5e51fa3`),
+4. időalapú csapdák + botonkénti magos véletlen (`90ea97e`), 5. `BotBrain` állapotgép + `RuleBasedPlanner` (`c89ca66`, a `BotRunnerInput` és a hintek törölve),
+6. `GameManager` kör-logika + `RoundHud` (`339f5e5`), 7. szerepválasztás + `ActivatorBot` (`8dfc4db`),
+8. főmenü szerepgombokkal (`9208131`), 9. spectator-kamera a játékos halála után (`155ccb6`),
+10. futónkénti szín, `RunnerAppearance` (`9403e76`),
+11. késleltetett észlelés + `BotProfile` (`bf6e9f3`): `PerceptionDelay` gyűrűpuffer (a külvilág késik, a `Self`/`Target` friss), mérési zaj, látótáv-szorzó, időzítési pontatlanság a tervezőben; a `GameManager` meccsenként keverve osztja ki a profilokat (`Settings/BotProfiles`: Cautious, Average, Reckless),
+12. óvatosság és tanulás (`ae3eb73`): `TryBeCautious` (halálhely / ismert élesített csapda előtt a `Courage` és a `Patience` szerint megáll), `MapKnowledge` (melyik csapdáról tud), a `DeathMemory` meccsenként ürül.
+
+Ezzel a 4. hét listája és a 6. lépés (reakcióidő + profilok) kész.
+
+### Bot-diagnosztika (2026. nov. 18.) – megállapítások
+
+Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkül, ill. futóként az `ActivatorBot` ellen):
+
+1. **A cél elérhetetlen a botoknak → egy bot sem nyerhet.** A `FinishLine` fent van (x≈24, y=2–3) egy kehelyben; a játékos falugrással és dupla ugrással mászik fel a lebegő platformról (x≈20, y=-1) a bal L tetejére, onnan át a célhoz. A botok csak a cél x-ét ismerik (`GoalSensor`), és minden szenzor előre/lefelé néz (a `TerrainSensor` fejmagasságtól lefelé), így a felettük lévő párkányokat nem látják: a lebegő platform végén „szakadékot” látnak, és a FallZone-ba esnek (x 24–27). A dupla ugrást és a falugrást a tervező csak vészmegoldásként használja (gödörhöz, ill. ha véletlenül falra kerül), célzottan felfelé soha. Mellékhatás: a `DeathMemory` a cél melletti gödröt jegyzi meg.
+   - **Irány (a felhasználó ötlete):** „dobozszenzor” – helyi foglaltsági rács a bot körül (szilárd / halálos / üres), x-ben és y-ban is – plusz egy röppálya-szimulációs tervező az `IBotPlanner` mögött (ugrás, dupla ugrás a csúcson, falugrás-láncok kipróbálása; az nyer, ami biztonságosan landol és közelebb visz a cél x/y-jához). Előtte rövid research: hogyan navigálnak a 2D platformer-botok (platformgráf ugrás-élekkel vs. helyi rács + mintavételezett röppályák). Útvonalpontok csak szükség esetén.
+2. **Óvatos megállás a veszélyzónán belül:** a `TryBeCautious` a csapda pivotjához (a présnél x=-2,0, a zóna széle) méri a távolságot, nem a zóna közeli széléhez, és túl közel is megáll → egy bot a prés alatt állt meg és meghalt. A felhasználó szerint ez elfogadható „emberi hiba”; Claude szerint mérési hiba (az ember nem áll meg a prés alatt), pár soros javítás. **Nyitott kérdés, a felhasználó dönt.**
+3. **Csapdák elleni halálok:** a naplók szerint a terv szerint működnek (a késleltetett kép miatt a bot még inaktívnak látta az elsütött tüskét; a Cautious a profil szerint várt). Ha egy bot átfut az élesített csapdán és meghal, az a játék része; csak akkor kell javítani, ha a szenzor vagy a profilparaméter nem a programozott módon működik. Az élesített padlócsapda átugrása az 1. pont tervezőjéből jönne.
+4. **Az `ActivatorBot`-nak nincs személyisége:** csak sétasebesség, fix 2 m-es elsütési táv és reakcióidő; nem téved, nem süt előre, nem blöfföl, nem tanul → gyakorlatilag legyőzhetetlen. Külön lépés: `ActivatorProfile` (reakció, időzítési hiba, előrelátás, türelem).
+
+**Következik (a felhasználó választ):** research → plan mód a dobozszenzor + szimulációs tervezőhöz (1. pont) → az activator személyisége (4. pont) → kisebb javítások (2. pont, ha kell).
+
+**Munkamód:** alapból gyors mód (nov. 16-tól): egyben megírod a lépést, lefordítod, és csak a Unity-teendőket meg a tesztet írod le röviden. Nagyobb lépésnél a felhasználó kérhet plan módot (pl. a botprofilok, nov. 18.).
+
+## 7. Mac (VS Code) környezet – ellenőrizve 2026. nov. 10.
+
+| # | Ellenőrzés | Állapot |
+|---|---|---|
+| 1 | `ProjectVersion.txt` ↔ telepített editor | ✅ `6000.6.8f1`, arm64 (a repóban még `6000.6.0f1`, lásd 3. pont) |
+| 2 | `com.unity.ide.visualstudio` a manifestben | ✅ `2.0.26` |
+| 3 | .NET SDK | ✅ `10.0.403` |
+| 4 | VS Code-bővítmények | ⚠️ C# és C# Dev Kit megvan, a **Unity** bővítmény (`visualstudiotoolsforunity.vstuc`) hiányzik |
+| 5 | External Script Editor = VS Code | ✅ beállítva (a Regenerate project files-t érdemes egyszer megnyomni) |
+| 6 | `.gitignore`: `*.csproj`, `*.sln`, `*.slnx` kizárva, `.vscode/` nem | ✅ |
+| 7 | `git status` / távoli ág | ✅ a `project-setup` naprakész; helyben csak a Unity-verziófrissítés változásai vannak |
+| 8 | Fordítás | ✅ nincs hiba, csak CS0618 warning a `TrapActivator`-ban |
+
+**8 GB RAM tippek:** egyszerre csak a Unity és a VS Code fusson; a Unity-ben az Enter Play Mode Options (domain reload kikapcsolása) gyorsíthatja a Play módot, de akkor a statikus mezőket kézzel kell nullázni – ezt csak a felhasználóval egyeztetve kapcsold be.
+
+## 8. Unity CLI – az Editor vezérlése (Mac, 2026. nov. 18.)
+
+A Unity hivatalos ajánlása (az Editoron belüli AI Assistant MCP-szerver elavult): **Unity CLI + Unity Pipeline package**. Ingyenes, nem kell hozzá Unity AI előfizetés, MCP nem kell.
+
+- Telepítés: `brew install --cask unity-cli`, `unity auth login`, a projekt mappájában `unity pipeline install`. A Hubban és az Editorban is be kell jelentkezni, és az Editort újra kell indítani, különben a csomag nem töltődik le („You are not signed in”).
+- A `com.unity.pipeline` csak a Macen, helyben van a `Packages/manifest.json`-ban és a `packages-lock.json`-ban, **nincs commitolva** (a felhasználó döntése). Másik gépen nincs, ott ez a funkció nem elérhető.
+- Hasznos parancsok: `unity pipeline editors` (`serverReachable`), `unity command editor.playmode start|stop`, `unity command script eval --code '...'` (pl. `GameManager.ChooseRole`, a botok állapota), `unity command script run --file <.cs> --entry Osztály.Metódus` (ideiglenes nyomkövető a projekten kívül), `unity command capture game_view|scene_view --output-path <png>`, `unity command console get`.
+- Csak olvasásra, megfigyelésre és Play módra használjuk; scene- és prefab-szerkesztés továbbra is a felhasználónál marad.
