@@ -189,6 +189,8 @@ public class BotBrain : MonoBehaviour, IRunnerInput
                 StartManeuver(decision.Maneuver);
                 return;
             }
+
+            if (simulation.IsPending) return;
         }
 
         bool chimney = p.Walls.HasLeft && p.Walls.HasRight;
