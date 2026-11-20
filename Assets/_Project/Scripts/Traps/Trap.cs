@@ -15,6 +15,7 @@ public abstract class Trap : MonoBehaviour
 
     private bool _used;        
     private float _readyTime; 
+    private float? _strikeX;
     
     public bool CanActivate => reusable ? Time.time >= _readyTime : !_used;
 
@@ -23,6 +24,31 @@ public abstract class Trap : MonoBehaviour
 
     public virtual bool IsDangerous => false;
     public virtual float TimeUntilSafe => 0f;
+    // az elsütéstől ennyi idő, amíg a csapda odaér, ahol megöl
+    public virtual float StrikeDelay => 0f;
+
+    // A csapda collidereinek közepe x-ben: a pivot lehet a csapda szélén is.
+    // A csapdák csak függőlegesen mozognak, így elég egyszer kiszámolni.
+    public float StrikeX
+    {
+        get
+        {
+            if (_strikeX == null) _strikeX = ColliderCenterX();
+            return _strikeX.Value;
+        }
+    }
+
+    private float ColliderCenterX()
+    {
+        Collider2D[] colliders = GetComponentsInChildren<Collider2D>(true);
+        if (colliders.Length == 0) return transform.position.x;
+
+        Bounds bounds = colliders[0].bounds;
+        for (int i = 1; i < colliders.Length; i++)
+            bounds.Encapsulate(colliders[i].bounds);
+
+        return bounds.center.x;
+    }
 
     // végtelen, ha a csapda már soha nem süthető el
     public float TimeUntilReady

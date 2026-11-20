@@ -75,7 +75,7 @@ Botprofil (ScriptableObject): reakcióidő, pontatlanság, mérési szórás, b�
 
 **Multiplayer-szemlélet:** a kliens dönt a saját mozgásáról, a szerver a csapdákról, halálról, körről és botokról. Előkészítés: időalapú csapdák (indítás ideje + képlet a coroutine helyett); `IRunnerView` interfész az animátornak; input fizikai lépésenként egy csomagban; botonként magos (seed) véletlen; a szimuláció és a megjelenítés szétválasztva.
 
-## 6. Hol tartunk (2026. nov. 18.)
+## 6. Hol tartunk (2026. nov. 20.)
 
 Részletes átadó: Claude Docs, „ekke-deathrun-game – hol tartunk”: https://claude.ai/artifact/1Upupu39dGj33q5CFKmt8d (a nov. 16-i állapot; Claude Code-ból nem mindig olvasható, ilyenkor ez a fájl a mérvadó).
 
@@ -90,24 +90,28 @@ Részletes átadó: Claude Docs, „ekke-deathrun-game – hol tartunk”: https
 
 Ezzel a 4. hét listája és a 6. lépés (reakcióidő + profilok) kész.
 
-**Folyamatban (2026. nov. 19., `feat/sim-planner` ág, még nincs commitolva, a felhasználó tesztje után):** dobozszenzor + szimulációs tervező (terv: `~/.claude/plans/rustling-enchanting-spring.md`; a research után a helyi előre-szimuláció mellett döntöttünk, platformgráf nélkül).
-- `RunnerMotor` (Characters): a mozgásszabályok fizika nélkül; a `RunnerController` és a bot-szimuláció is ezt hívja.
-- `OccupancyMap` (0,25 m-es közös rács, a csapdák colliderei nélkül) + `BoxSensor` (látóablak és csapda-dobozok a `BotPerception`-ben, késleltetve) + `BotWorldView` (lekérdezés és söprés).
-- `RunnerSimulator` + `Maneuver`/`ManeuverLibrary` (Ground/Air/Wall manőverek) + `SimulationPlanner` (best-first keresés, kb. 120 szimulációs keret, „szabad út” gyorsút, a várakozó és óvatos szabályok a `RuleBasedPlanner.TryCaution`-ből). `BotBrain`: `useSimulation` kapcsoló, `BotState.Maneuver`.
-- Eredmény: activatorként csapda nélkül szinte minden kört egy bot nyer (a kehely-mászás: dupla ugrás a falra → falugrás → falugrás + levegőugrás). A szimuláció és a valóság eltérése többnyire < 0,5 m.
-- Nyitott: a teljes keresés Debug-módú Editorban 10–15 ms (a gyorsút 0,1 ms); az `ActivatorBot` a présnél továbbra is szinte mindenkit megöl (4. pont).
+**Kész, de még nincs beolvasztva a `project-setup`-ba és nincs pusholva** (egymásra épülő ágak: `feat/sim-planner` → `perf/planner-budget` → `feat/activator-profile`):
+
+13. dobozszenzor + szimulációs tervező (`71414db`, `feat/sim-planner`; terv: `~/.claude/plans/rustling-enchanting-spring.md`, a research után helyi előre-szimuláció, platformgráf nélkül):
+    - `RunnerMotor` (Characters): a mozgásszabályok fizika nélkül; a `RunnerController` és a bot-szimuláció is ezt hívja.
+    - `OccupancyMap` (0,25 m-es közös rács, a csapdák colliderei nélkül) + `BoxSensor` (látóablak és csapda-dobozok a `BotPerception`-ben, késleltetve) + `BotWorldView` (lekérdezés és söprés).
+    - `RunnerSimulator` + `Maneuver`/`ManeuverLibrary` (Ground/Air/Wall manőverek) + `SimulationPlanner` (best-first keresés, kb. 120 szimulációs keret, „szabad út” gyorsút, a várakozó és óvatos szabályok a `RuleBasedPlanner.TryCaution`-ből). `BotBrain`: `useSimulation` kapcsoló, `BotState.Maneuver`.
+    - Activatorként csapda nélkül szinte minden kört egy bot nyer (a kehely-mászás: dupla ugrás a falra → falugrás → falugrás + levegőugrás). A szimuláció és a valóság eltérése többnyire < 0,5 m.
+14. tervezési keret + terv-újrahasznosítás (`a8c709b`, `perf/planner-budget`, GitHub issue #1): `PlanningBudget` (képkockánként kb. 2 ms teljes keresés, a kimaradó a következő képkockában; 0,1 s várakozás után képkockánként legfeljebb egy plusz keresés), a `SimulationPlanner` megjegyzi a láncot és a hátralévő lépéseket újraszimulálva követi. Mérés 24 bottal, Release-ben: a szokásos csúcs kb. 7 ms/képkocka (egy keresés), néha 16 ms. **Nyitott (#1):** a < 2 ms-hoz a keresést több képkockára kell bontani (anytime keresés); a felhasználó döntése szerint ez később jön.
+15. az activator személyisége (`feat/activator-profile`): `ActivatorProfile` (`WalkSpeed`, `ReactionTime`, `TimingError`, `Anticipation`, `Patience`), az `ActivatorBot` a futó sebességéből becsüli az érkezést, és körönként maggal sorsol profilt; a `Trap` kapott `StrikeDelay`-t (a `MovingTrap`-nél `riseTime`) és `StrikeX`-et (a colliderek közepe, mert a prés pivotja a zóna szélén van). Teszt futóként: Rookie és Average ellen a futók nyernek (a présnél körönként 1–2 halál), a Veteran gyakran mindenkit megöl. **Unity-teendő (a felhasználónál):** `Settings/ActivatorProfiles` mappa, benne Rookie / Average / Veteran (értékek: walk 4/5/6, reakció 0,3–0,5 / 0,2–0,35 / 0,15–0,25, timing error 0,25/0,15/0,07, anticipation 0,3/0,6/0,9, patience 0/0,3/0,6), majd az `ActivatorBot` `Profiles` listájába. Amíg üres, az alapprofil (Average) játszik.
 
 ### Bot-diagnosztika (2026. nov. 18.) – megállapítások
 
 Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkül, ill. futóként az `ActivatorBot` ellen):
 
 1. **A cél elérhetetlen a botoknak → egy bot sem nyerhet.** A `FinishLine` fent van (x≈24, y=2–3) egy kehelyben; a játékos falugrással és dupla ugrással mászik fel a lebegő platformról (x≈20, y=-1) a bal L tetejére, onnan át a célhoz. A botok csak a cél x-ét ismerik (`GoalSensor`), és minden szenzor előre/lefelé néz (a `TerrainSensor` fejmagasságtól lefelé), így a felettük lévő párkányokat nem látják: a lebegő platform végén „szakadékot” látnak, és a FallZone-ba esnek (x 24–27). A dupla ugrást és a falugrást a tervező csak vészmegoldásként használja (gödörhöz, ill. ha véletlenül falra kerül), célzottan felfelé soha. Mellékhatás: a `DeathMemory` a cél melletti gödröt jegyzi meg.
+   - → Megoldva: dobozszenzor + szimulációs tervező (13. pont).
    - **Irány (a felhasználó ötlete):** „dobozszenzor” – helyi foglaltsági rács a bot körül (szilárd / halálos / üres), x-ben és y-ban is – plusz egy röppálya-szimulációs tervező az `IBotPlanner` mögött (ugrás, dupla ugrás a csúcson, falugrás-láncok kipróbálása; az nyer, ami biztonságosan landol és közelebb visz a cél x/y-jához). Előtte rövid research: hogyan navigálnak a 2D platformer-botok (platformgráf ugrás-élekkel vs. helyi rács + mintavételezett röppályák). Útvonalpontok csak szükség esetén.
 2. **Óvatos megállás a veszélyzónán belül:** a `TryBeCautious` a csapda pivotjához (a présnél x=-2,0, a zóna széle) méri a távolságot, nem a zóna közeli széléhez, és túl közel is megáll → egy bot a prés alatt állt meg és meghalt. A felhasználó szerint ez elfogadható „emberi hiba”; Claude szerint mérési hiba (az ember nem áll meg a prés alatt), pár soros javítás. **Nyitott kérdés, a felhasználó dönt.**
 3. **Csapdák elleni halálok:** a naplók szerint a terv szerint működnek (a késleltetett kép miatt a bot még inaktívnak látta az elsütött tüskét; a Cautious a profil szerint várt). Ha egy bot átfut az élesített csapdán és meghal, az a játék része; csak akkor kell javítani, ha a szenzor vagy a profilparaméter nem a programozott módon működik. Az élesített padlócsapda átugrása az 1. pont tervezőjéből jönne.
-4. **Az `ActivatorBot`-nak nincs személyisége:** csak sétasebesség, fix 2 m-es elsütési táv és reakcióidő; nem téved, nem süt előre, nem blöfföl, nem tanul → gyakorlatilag legyőzhetetlen. Külön lépés: `ActivatorProfile` (reakció, időzítési hiba, előrelátás, türelem).
+4. **Az `ActivatorBot`-nak nincs személyisége:** csak sétasebesség, fix 2 m-es elsütési táv és reakcióidő; nem téved, nem süt előre, nem blöfföl, nem tanul → gyakorlatilag legyőzhetetlen. → Megoldva: `ActivatorProfile` (15. pont).
 
-**Következik (a felhasználó választ):** research → plan mód a dobozszenzor + szimulációs tervezőhöz (1. pont) → az activator személyisége (4. pont) → kisebb javítások (2. pont, ha kell).
+**Következik (a felhasználó választ):** az activator-profilok létrehozása a Unityben → az ágak beolvasztása a `project-setup`-ba (és push, ha kéri) → kisebb javítások (2. pont, ha kell; a `TryBeCautious` a pivot helyett mérhetne a `Trap.StrikeX`-hez vagy a zóna széléhez) → a #1 befejezése (anytime keresés), ha több bot kell.
 
 **Munkamód:** alapból gyors mód (nov. 16-tól): egyben megírod a lépést, lefordítod, és csak a Unity-teendőket meg a tesztet írod le röviden. Nagyobb lépésnél a felhasználó kérhet plan módot (pl. a botprofilok, nov. 18.).
 

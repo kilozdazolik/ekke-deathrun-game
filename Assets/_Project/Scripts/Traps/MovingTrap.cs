@@ -19,6 +19,7 @@ public class MovingTrap : Trap
 
     public override bool IsDangerous => Elapsed < StrikeDuration;
     public override float TimeUntilSafe => Mathf.Max(0f, StrikeDuration - Elapsed);
+    public override float StrikeDelay => riseTime;
 
     private void Awake()
     {
