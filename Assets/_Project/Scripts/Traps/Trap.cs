@@ -15,7 +15,7 @@ public abstract class Trap : MonoBehaviour
 
     private bool _used;        
     private float _readyTime; 
-    private float? _strikeX;
+    private Bounds? _strikeBounds;
     
     public bool CanActivate => reusable ? Time.time >= _readyTime : !_used;
 
@@ -27,27 +27,31 @@ public abstract class Trap : MonoBehaviour
     // az elsütéstől ennyi idő, amíg a csapda odaér, ahol megöl
     public virtual float StrikeDelay => 0f;
 
-    // A csapda collidereinek közepe x-ben: a pivot lehet a csapda szélén is.
+    // A csapda collidereinek tartománya x-ben: a pivot lehet a csapda szélén is.
     // A csapdák csak függőlegesen mozognak, így elég egyszer kiszámolni.
-    public float StrikeX
+    public float StrikeX => StrikeBounds.center.x;
+    public float StrikeXMin => StrikeBounds.min.x;
+    public float StrikeXMax => StrikeBounds.max.x;
+
+    private Bounds StrikeBounds
     {
         get
         {
-            if (_strikeX == null) _strikeX = ColliderCenterX();
-            return _strikeX.Value;
+            if (_strikeBounds == null) _strikeBounds = ColliderBounds();
+            return _strikeBounds.Value;
         }
     }
 
-    private float ColliderCenterX()
+    private Bounds ColliderBounds()
     {
         Collider2D[] colliders = GetComponentsInChildren<Collider2D>(true);
-        if (colliders.Length == 0) return transform.position.x;
+        if (colliders.Length == 0) return new Bounds(transform.position, Vector3.zero);
 
         Bounds bounds = colliders[0].bounds;
         for (int i = 1; i < colliders.Length; i++)
             bounds.Encapsulate(colliders[i].bounds);
 
-        return bounds.center.x;
+        return bounds;
     }
 
     // végtelen, ha a csapda már soha nem süthető el

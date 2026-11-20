@@ -17,6 +17,8 @@ public class RuleBasedPlanner : IBotPlanner
     [SerializeField] private float cautionDistance = 2.5f;
     // az egymáshoz ennyire közeli gyanús helyek egynek számítanak
     [SerializeField] private float spotRadius = 1.5f;
+    // a csapda zónájának széle előtt ennyivel áll meg: a test fele és egy kis tartalék
+    [SerializeField] private float trapClearance = 0.5f;
 
     private const float BodyHalfWidth = 0.35f;
     // a szenzorok 20 Hz-en frissülnek, ennyit halad a futó két mérés között
@@ -116,11 +118,11 @@ public class RuleBasedPlanner : IBotPlanner
         SuspiciousInfo suspicious = p.Suspicious;
 
         if (suspicious.HasDeathSpot &&
-            TryStopBefore(p, suspicious.DeathSpot.x, DeathSpotWaitChance(suspicious.DeathCount), out decision))
+            TryStopBefore(p, suspicious.DeathSpot.x, spotRadius, DeathSpotWaitChance(suspicious.DeathCount), out decision))
             return true;
 
         if (suspicious.HasTrap &&
-            TryStopBefore(p, suspicious.TrapPosition.x, 1f - _profile.Courage, out decision))
+            TryStopBefore(p, suspicious.TrapPosition.x, trapClearance, 1f - _profile.Courage, out decision))
             return true;
 
         return false;
@@ -132,11 +134,12 @@ public class RuleBasedPlanner : IBotPlanner
         return (1f - _profile.Courage) * Mathf.Min(1f, 0.5f + 0.25f * deathCount);
     }
 
-    private bool TryStopBefore(BotPerception p, float spotX, float chance, out BotDecision decision)
+    // clearance: ennyivel a hely előtt áll meg; a halálhely a veszélyzónán belül van, nem a szélén
+    private bool TryStopBefore(BotPerception p, float spotX, float clearance, float chance, out BotDecision decision)
     {
         decision = BotDecision.None;
 
-        float distance = Ahead(p, spotX);
+        float distance = Ahead(p, spotX) - clearance;
         if (distance <= 0f || distance > cautionDistance || WasHandled(spotX)) return false;
 
         _handledSpots.Add(spotX);

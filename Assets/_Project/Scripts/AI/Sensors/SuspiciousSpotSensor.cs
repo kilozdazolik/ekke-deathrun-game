@@ -20,7 +20,9 @@ public class SuspiciousSpotSensor : ISensor
             Trap trap = ctx.Traps[i];
             if (!trap.CanActivate || !ctx.KnowsTrap(i)) continue;
 
-            Vector2 position = trap.transform.position;
+            // a veszélyzóna közeli széle: ott kell megállni, nem a pivotnál
+            float edge = p.Self.Facing > 0 ? trap.StrikeXMin : trap.StrikeXMax;
+            Vector2 position = new Vector2(edge, trap.transform.position.y);
             float distance = DistanceAhead(p, position);
             if (distance < 0f || distance > nearestTrap) continue;
 

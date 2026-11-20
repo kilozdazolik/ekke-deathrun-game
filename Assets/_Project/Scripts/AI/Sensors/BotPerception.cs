@@ -98,6 +98,7 @@ public struct HazardInfo
 public struct SuspiciousInfo
 {
     public bool HasTrap;
+    // a csapda veszélyzónájának a bothoz közeli széle
     public Vector2 TrapPosition;
     public bool HasDeathSpot;
     public Vector2 DeathSpot;
