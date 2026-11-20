@@ -1,17 +1,18 @@
 using UnityEngine;
 
-// Közös tervezési keret képkockánként: sok botnál ne fusson egy képkockában több drága keresés.
-// Aki kimarad, a következő képkockában próbálja újra; a várakozás belefér a bot reakcióidejébe.
+// Közös tervezési keret képkockánként: sok botnál se fusson egy képkockában túl sok keresés.
+// A keresések időszeleteket kapnak, és a következő képkockában ott folytatják, ahol abbahagyták.
 public static class PlanningBudget
 {
     public const float FrameMilliseconds = 2f;
-    // Ennyi várakozás után akkor is sorra kerül, ha a keret elfogyott, hogy senki ne maradjon ki tartósan,
-    // de csak ha ebben a képkockában még nem volt keresés: különben a kör elején mindenki egyszerre jönne.
+    // Aki ennyi ideje nem kapott szeletet, akkor is kap egy kicsit, ha a keret elfogyott,
+    // de képkockánként csak egy ilyen van: különben a kör elején mindenki egyszerre jönne.
     public const float MaxWait = 0.1f;
+    public const float MinSliceMilliseconds = 0.5f;
 
     private static int _frame = -1;
     private static float _spent;
-    private static int _searchesThisFrame;
+    private static bool _guardUsed;
 
     // mérésekhez
     public static float LastFrameMilliseconds { get; private set; }
@@ -25,7 +26,7 @@ public static class PlanningBudget
     {
         _frame = -1;
         _spent = 0f;
-        _searchesThisFrame = 0;
+        _guardUsed = false;
         ResetStats();
     }
 
@@ -35,20 +36,24 @@ public static class PlanningBudget
         Searches = Reuses = Deferrals = 0;
     }
 
-    public static bool TrySearch(float waitingSince)
+    // ennyi milliszekundumot kereshet most; 0, ha ebben a képkockában már nem jut neki
+    public static float Slice(float waitingSince)
     {
         Roll();
-        bool waitedLong = Time.time - waitingSince >= MaxWait;
-        if (_spent < FrameMilliseconds || (waitedLong && _searchesThisFrame == 0))
+        float remaining = FrameMilliseconds - _spent;
+        if (remaining >= MinSliceMilliseconds) return remaining;
+
+        if (!_guardUsed && Time.time - waitingSince >= MaxWait)
         {
-            Searches++;
-            _searchesThisFrame++;
-            return true;
+            _guardUsed = true;
+            return MinSliceMilliseconds;
         }
 
         Deferrals++;
-        return false;
+        return 0f;
     }
+
+    public static void CountSearch() => Searches++;
 
     public static void CountReuse() => Reuses++;
 
@@ -66,6 +71,6 @@ public static class PlanningBudget
         LastFrameMilliseconds = _spent;
         _frame = Time.frameCount;
         _spent = 0f;
-        _searchesThisFrame = 0;
+        _guardUsed = false;
     }
 }

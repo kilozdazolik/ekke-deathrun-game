@@ -64,11 +64,8 @@ public class RunnerSimulator
             }
 
             ManeuverKey current = maneuver.InputAt(Mathf.Max(keyTime, 0f));
-            RunnerMotorInput input = new RunnerMotorInput { Move = current.Move, Jump = jump, SlideHeld = current.Slide };
-
-            RunnerMotor.Step(ref motor, input, Contacts(position), _settings, _dt);
-            motor.Velocity.y -= _gravity * _dt;
-            Move(ref position, ref motor);
+            Advance(ref position, ref motor,
+                new RunnerMotorInput { Move = current.Move, Jump = jump, SlideHeld = current.Slide });
 
             t += _dt;
             trace?.Add(position);
@@ -83,6 +80,34 @@ public class RunnerSimulator
         }
 
         return Result(SimOutcome.Timeout, position, motor, t);
+    }
+
+    // A futó a mostani inputtal ennyi ideig. A tervező innen kezd keresni, mert a több képkockán át
+    // tartó keresés alatt a bot tovább halad. A kimenet csak a halál és a cél szempontjából számít.
+    public SimResult Hold(Vector2 position, RunnerMotorState motor, float move, float duration, Rect finish)
+    {
+        float minY = _world.ViewBottom;
+        RunnerMotorInput input = new RunnerMotorInput { Move = move };
+        float t = 0f;
+
+        while (t < duration)
+        {
+            Advance(ref position, ref motor, input);
+            t += _dt;
+
+            Rect body = Body(position, motor.State);
+            if (_world.OverlapsDeadly(body) || position.y < minY) return Result(SimOutcome.Died, position, motor, t);
+            if (finish.Overlaps(body)) return Result(SimOutcome.Finished, position, motor, t);
+        }
+
+        return Result(SimOutcome.Timeout, position, motor, t);
+    }
+
+    private void Advance(ref Vector2 position, ref RunnerMotorState motor, RunnerMotorInput input)
+    {
+        RunnerMotor.Step(ref motor, input, Contacts(position), _settings, _dt);
+        motor.Velocity.y -= _gravity * _dt;
+        Move(ref position, ref motor);
     }
 
     private void Move(ref Vector2 position, ref RunnerMotorState motor)
