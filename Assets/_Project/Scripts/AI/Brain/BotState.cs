@@ -6,6 +6,7 @@ public enum BotState
     Wait,
     WallHold,
     Stuck,
+    Maneuver,
     Dead,
     Finished
 }

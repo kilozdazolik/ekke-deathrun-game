@@ -18,6 +18,7 @@ public class SelfSensor : ISensor
         p.Self.WallSide = view.WallSide;
         p.Self.Velocity = view.Velocity;
         p.Self.AirJumpsLeft = view.AirJumpsLeft;
+        p.Self.Motor = ctx.Controller.MotorState;
 
         ComputeJumpAbilities(ctx, p);
     }

@@ -82,7 +82,11 @@ public class BotDebugLabel : MonoBehaviour
         }
 
         if (_brain != null)
-            _builder.Append(_brain.State).Append(" | ");
+        {
+            _builder.Append(_brain.State);
+            if (_brain.ManeuverName.Length > 0) _builder.Append(' ').Append(_brain.ManeuverName);
+            _builder.Append(" | ");
+        }
 
         _builder.Append(p.Self.State).Append(" | ").AppendLine(Stance(p));
 

@@ -51,6 +51,19 @@ public class RuleBasedPlanner : IBotPlanner
         return decision;
     }
 
+    // A várakozó és óvatos szabályok külön is hívhatók: a SimulationPlanner ezeket megtartja,
+    // csak a mozgást (ugrás, csúszás) dönti el szimulációval.
+    public bool TryCaution(BotPerception p, out BotDecision decision)
+    {
+        decision = BotDecision.None;
+        if (!p.Self.IsGrounded) return false;
+
+        if (!TryWaitForHazard(p, out decision) && !TryBeCautious(p, out decision)) return false;
+
+        RollTiming();
+        return true;
+    }
+
     private BotDecision Decide(BotPerception p, MovementSettings settings, float gravity)
     {
         JumpModel jump = new JumpModel(settings, gravity, p.Self.JumpHeight);

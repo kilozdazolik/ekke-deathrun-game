@@ -21,7 +21,8 @@ public class GoalSensor : ISensor
             Position = target,
             HorizontalDistance = Mathf.Abs(dx),
             Direction = dx >= 0f ? 1 : -1,
-            IsFinish = true
+            IsFinish = true,
+            Area = ctx.FinishArea
         };
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Lefuttatja a szenzorokat, és kitölti a pillanatképet. Csak észlel, döntést nem hoz.
@@ -19,6 +20,7 @@ public class BotSensors : MonoBehaviour
     [SerializeField] private WallPairSensor walls = new WallPairSensor();
     [SerializeField] private HazardSensor hazard = new HazardSensor();
     [SerializeField] private SuspiciousSpotSensor suspicious = new SuspiciousSpotSensor();
+    [SerializeField] private BoxSensor boxes = new BoxSensor();
 
     // a friss mérés; a bot ezt nem látja, csak a késleltetett Perceived-et
     public BotPerception Current { get; } = new BotPerception();
@@ -58,6 +60,7 @@ public class BotSensors : MonoBehaviour
         {
             Transform = transform,
             View = controller,
+            Controller = controller,
             Settings = controller.Settings,
             Body = GetComponent<Rigidbody2D>(),
             BodyCollider = GetComponent<Collider2D>(),
@@ -67,12 +70,15 @@ public class BotSensors : MonoBehaviour
             GroundFilter = MakeFilter(groundLayer, false),
             HazardFilter = MakeFilter(hazardLayer, true),
             GroundAndHazardFilter = MakeFilter(groundLayer | hazardLayer, true),
+            GroundLayer = groundLayer,
             HazardLayer = hazardLayer
         };
+        CollectTrapColliders(_ctx);
+        _ctx.FinishArea = AreaOf(_ctx.Finish);
 
         // a sorrend számít: a célpont adja a nézési irányt, a fejtér pedig a terepmintákra épül
         _instantSensors = new ISensor[] { _goal, _self };
-        _worldSensors = new ISensor[] { ground, terrain, _headroom, obstacle, walls, hazard, suspicious };
+        _worldSensors = new ISensor[] { ground, terrain, _headroom, obstacle, walls, hazard, suspicious, boxes };
 
         // minden bot egy fizikai lépéssel később kezd, hogy ne ugyanabban a lépésben vessenek sugarat
         _phaseOffset = (_identity.Index * Time.fixedDeltaTime) % Interval;
@@ -163,6 +169,34 @@ public class BotSensors : MonoBehaviour
     {
         _finished = false;
         BeginLife();
+    }
+
+    private static Rect AreaOf(FinishLine finish)
+    {
+        if (finish == null) return default;
+
+        Collider2D area = finish.GetComponent<Collider2D>();
+        if (area == null) return new Rect(finish.transform.position, Vector2.zero);
+
+        return new Rect(area.bounds.min, area.bounds.size);
+    }
+
+    private static void CollectTrapColliders(BotSenseContext ctx)
+    {
+        var colliders = new List<Collider2D>();
+        var owners = new List<Trap>();
+
+        foreach (Trap trap in ctx.Traps)
+        {
+            foreach (Collider2D c in trap.GetComponentsInChildren<Collider2D>(true))
+            {
+                colliders.Add(c);
+                owners.Add(trap);
+            }
+        }
+
+        ctx.TrapColliders = colliders.ToArray();
+        ctx.TrapColliderOwners = owners.ToArray();
     }
 
     private static ContactFilter2D MakeFilter(LayerMask layers, bool includeTriggers)

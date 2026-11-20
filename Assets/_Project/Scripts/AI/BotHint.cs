@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public enum BotAction { Jump, DoubleJump, Slide, Wait }
+// a Maneuvert csak a SimulationPlanner adja, jelzőre nem állítható be
+public enum BotAction { Jump, DoubleJump, Slide, Wait, Maneuver }
 
 [RequireComponent(typeof(BoxCollider2D))]
 public class BotHint : MonoBehaviour

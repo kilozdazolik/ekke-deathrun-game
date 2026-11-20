@@ -5,6 +5,9 @@ using UnityEngine;
 public class BotBrain : MonoBehaviour, IRunnerInput
 {
     [SerializeField] private RuleBasedPlanner planner = new RuleBasedPlanner();
+    // igaz: a SimulationPlanner dönt (a várakozást és az óvatosságot továbbra is a fenti szabályok adják)
+    [SerializeField] private bool useSimulation = true;
+    [SerializeField] private SimulationPlanner simulation = new SimulationPlanner();
 
     [Header("Jump")]
     [SerializeField] private float jumpTimeout = 3f;
@@ -24,6 +27,11 @@ public class BotBrain : MonoBehaviour, IRunnerInput
     public bool SlideHeld { get; private set; }
     public bool JumpPressed => Time.frameCount == _jumpFrame;
     public BotState State { get; private set; }
+    public SimulationPlanner Simulation => simulation;
+    // hibakereséshez: a legutóbbi manőver végén mennyire tért el a valódi hely a szimulálttól
+    public Vector2 LastManeuverError { get; private set; }
+    public string LastManeuverName { get; private set; } = "";
+    public string ManeuverName => State == BotState.Maneuver && _maneuver != null ? _maneuver.Name : "";
 
     private IBotPlanner _planner;
     private BotSensors _sensors;
@@ -40,6 +48,12 @@ public class BotBrain : MonoBehaviour, IRunnerInput
     private bool _leftGround;
     private float _jumpMove;
     private float _jumpHoldMove;
+
+    private Maneuver _maneuver;
+    private int _nextKey;
+    // a végrehajtás pontatlansága: ennyivel korábban (+) vagy később (-) nyomja a manőver gombjait
+    private float _maneuverTimingOffset;
+    private Vector2 _maneuverPredictedEnd;
 
     private float _nextProgressCheck;
     private float _progressMark;
@@ -70,6 +84,8 @@ public class BotBrain : MonoBehaviour, IRunnerInput
 
     private void Start()
     {
+        simulation.Configure(planner, _controller.Shape);
+        _planner = useSimulation ? simulation : planner;
         BeginLife();
     }
 
@@ -116,6 +132,7 @@ public class BotBrain : MonoBehaviour, IRunnerInput
             case BotState.Wait: UpdateTimed(0f); break;
             case BotState.WallHold: UpdateWallHold(p); break;
             case BotState.Stuck: UpdateTimed(-p.Self.Facing); break;
+            case BotState.Maneuver: UpdateManeuver(p); break;
         }
 
         CheckProgress(p);
@@ -164,6 +181,16 @@ public class BotBrain : MonoBehaviour, IRunnerInput
         Move = wallSide;
         if (Elapsed < wallGrabDelay) return;
 
+        if (useSimulation)
+        {
+            BotDecision decision = _planner.Plan(p, _controller.Settings, Gravity);
+            if (decision.HasAction && decision.Action == BotAction.Maneuver)
+            {
+                StartManeuver(decision.Maneuver);
+                return;
+            }
+        }
+
         bool chimney = p.Walls.HasLeft && p.Walls.HasRight;
 
         // kéményben a szemközti falra ugrik, így cikcakkban mászik felfelé
@@ -172,6 +199,44 @@ public class BotBrain : MonoBehaviour, IRunnerInput
         // egyetlen falnál elengedi, és levegőugrással próbál fölé jutni
         else if (p.Self.AirJumpsLeft > 0 && wallSide == p.Self.Facing)
             StartJump(false, 0f, p.Self.Facing);
+    }
+
+    // a kulcsokat idő szerint játssza le, ugyanúgy, ahogy a tervező szimulálta
+    private void UpdateManeuver(BotPerception p)
+    {
+        float keyTime = Elapsed + _maneuverTimingOffset;
+        ManeuverKey[] keys = _maneuver.Keys;
+
+        while (_nextKey < keys.Length && keys[_nextKey].Time <= keyTime)
+        {
+            if (keys[_nextKey].Jump) PressJump();
+            _nextKey++;
+        }
+
+        ManeuverKey current = _maneuver.InputAt(Mathf.Max(keyTime, 0f));
+        Move = current.Move;
+        SlideHeld = current.Slide;
+
+        if (!p.Self.IsGrounded) _leftGround = true;
+
+        if (_maneuver.IsOver(keyTime, p.Self.IsGrounded, p.Self.IsOnWall, _leftGround)
+            || Elapsed > RunnerSimulator.Timeout)
+        {
+            LastManeuverError = p.Self.Position - _maneuverPredictedEnd;
+            LastManeuverName = _maneuver.Name;
+            Enter(p.Self.IsOnWall ? BotState.WallHold : BotState.Run);
+        }
+    }
+
+    private void StartManeuver(Maneuver maneuver)
+    {
+        Enter(BotState.Maneuver);
+        _maneuver = maneuver;
+        _nextKey = 0;
+        _maneuverPredictedEnd = simulation.PredictedEnd;
+
+        float inaccuracy = _identity.Profile.Inaccuracy / Mathf.Max(_controller.Settings.MoveSpeed, 0.01f);
+        _maneuverTimingOffset = _identity.Random.Range(-inaccuracy, inaccuracy);
     }
 
     private void UpdateTimed(float move)
@@ -198,6 +263,9 @@ public class BotBrain : MonoBehaviour, IRunnerInput
                 break;
             case BotAction.Wait:
                 Enter(BotState.Wait, decision.Duration);
+                break;
+            case BotAction.Maneuver:
+                StartManeuver(decision.Maneuver);
                 break;
         }
     }
@@ -282,9 +350,24 @@ public class BotBrain : MonoBehaviour, IRunnerInput
         _nextProgressCheck = Time.time + stuckCheckInterval;
     }
 
+    // a magasság is haladásnak számít, különben a falon felfelé mászást elakadásnak látná
     private static float RemainingDistance(BotPerception p)
     {
-        return p.Target.HasTarget ? p.Target.HorizontalDistance : -p.Self.Position.x;
+        if (!p.Target.HasTarget) return -p.Self.Position.x;
+
+        float height = p.Target.Area.center.y - p.Self.Position.y;
+        return Mathf.Sqrt(p.Target.HorizontalDistance * p.Target.HorizontalDistance + height * height);
+    }
+
+    // sárga: a tervező által választott út a szimuláció szerint
+    private void OnDrawGizmosSelected()
+    {
+        if (!Application.isPlaying || !useSimulation) return;
+
+        Gizmos.color = Color.yellow;
+        var path = simulation.LastPath;
+        for (int i = 1; i < path.Count; i++)
+            Gizmos.DrawLine(path[i - 1], path[i]);
     }
 
     // a pályán lévő jelzők ritka felülírások, ha a tervező valahol rosszul döntene

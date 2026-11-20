@@ -21,27 +21,32 @@ public class RunnerController : MonoBehaviour, IRunnerView
     [SerializeField] private Transform wallCheckLeft;
     [SerializeField] private Transform wallCheckRight;
 
-    private float _wallTime;
-    private float _wallJumpLockTimer;
-    private float _carriedSpeed;
-    private float _slideSpeed;
-    private float _slideDirection;
-    private RunnerState _state = RunnerState.Normal;
+    private RunnerMotorState _motor;
     private Vector3 _visualStandScale;
     private Rigidbody2D _rb;
     private IRunnerInput _input;
     private bool _jumpRequested;
-    private int _airJumpsLeft;
 
     // --- kifelé látható állapot (az animátornak) ---
-    public RunnerState State => _state;
-    public bool IsGrounded { get; private set; }
-    public bool IsOnWall { get; private set; }
-    public int WallSide { get; private set; }
+    public RunnerState State => _motor.State;
+    public bool IsGrounded => _motor.IsGrounded;
+    public bool IsOnWall => _motor.IsOnWall;
+    public int WallSide => _motor.WallSide;
     public Vector2 Velocity => _rb.linearVelocity;
-    public int AirJumpsLeft => _airJumpsLeft;
+    public int AirJumpsLeft => _motor.AirJumpsLeft;
     public MovementSettings Settings => settings;
-    
+    public RunnerShape Shape { get; private set; }
+
+    // a teljes mozgásállapot a bot szimulációjának, a fizika utáni valódi sebességgel
+    public RunnerMotorState MotorState
+    {
+        get
+        {
+            RunnerMotorState state = _motor;
+            state.Velocity = _rb.linearVelocity;
+            return state;
+        }
+    }
 
     private void Awake()
     {
@@ -54,6 +59,15 @@ public class RunnerController : MonoBehaviour, IRunnerView
 
         if (visual != null)
             _visualStandScale = visual.localScale;
+
+        Shape = new RunnerShape
+        {
+            Width = bodyCollider.size.x,
+            GroundCheck = groundCheck.localPosition,
+            WallCheckLeft = wallCheckLeft.localPosition,
+            WallCheckRight = wallCheckRight.localPosition,
+            CeilingCheck = ceilingCheck.localPosition
+        };
     }
 
     private void Update()
@@ -64,90 +78,30 @@ public class RunnerController : MonoBehaviour, IRunnerView
 
     private void FixedUpdate()
     {
-        bool grounded = CheckGrounded() && _rb.linearVelocity.y <= 0.01f;
-        if (grounded)
+        RunnerState previousState = _motor.State;
+        _motor.Velocity = _rb.linearVelocity;
+
+        RunnerMotorInput input = new RunnerMotorInput
         {
-            _airJumpsLeft = settings.MaxAirJumps;
-            _carriedSpeed = 0f;
-            _wallTime = 0f;
-        }
+            Move = _input.Move,
+            Jump = _jumpRequested,
+            SlideHeld = _input.SlideHeld
+        };
 
-        UpdateState(grounded);
-
-        int wallSide = GetWallSide();
-        bool pushingIntoWall = wallSide != 0 && _input.Move != 0 && Mathf.Sign(_input.Move) == wallSide;
-        bool onWall = !grounded && pushingIntoWall && _state == RunnerState.Normal;
-
-        IsGrounded = grounded;
-        IsOnWall = onWall;
-        WallSide = wallSide;
-
-        // --- vízszintes mozgás ---
-        if (_state == RunnerState.Sliding)
-            _rb.linearVelocity = new Vector2(_slideDirection * _slideSpeed, _rb.linearVelocity.y);
-        else if (_wallJumpLockTimer > 0f)
-            _wallJumpLockTimer -= Time.fixedDeltaTime;
-        else
+        RunnerContacts contacts = new RunnerContacts
         {
-            float speed = _state == RunnerState.Crouching ? settings.CrouchSpeed : settings.MoveSpeed;
-            float inputSpeed = _input.Move * speed;
+            TouchingGround = CheckGrounded(),
+            WallSide = GetWallSide(),
+            CanStandUp = CanStandUp()
+        };
 
-            bool pushingAgainst = _input.Move * _carriedSpeed < 0;
-            if (_carriedSpeed != 0f && !pushingAgainst)
-                _rb.linearVelocity = new Vector2(_carriedSpeed, _rb.linearVelocity.y);
-            else
-            {
-                _carriedSpeed = 0f;
-                _rb.linearVelocity = new Vector2(inputSpeed, _rb.linearVelocity.y);
-            }
-        }
+        RunnerMotor.Step(ref _motor, input, contacts, settings, Time.fixedDeltaTime);
 
-        // --- falfogás: korlátozzuk az esés sebességét ---
-        if (onWall)
-        {
-            _wallTime += Time.fixedDeltaTime;
-            if (_wallTime < settings.WallFreeFallTime)
-            {
-                float maxFallSpeed = settings.WallSlideSpeedOverTime.Evaluate(_wallTime);
-                if (_rb.linearVelocity.y < -maxFallSpeed)
-                    _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, -maxFallSpeed);
-            }
-        }
-
-        // --- ugrások ---
-        bool canJumpFromState = _state == RunnerState.Normal
-                             || (_state == RunnerState.Sliding && CanStandUp());
-
-        if (_jumpRequested && canJumpFromState)
-        {
-            if (_state == RunnerState.Sliding)
-            {
-                _carriedSpeed = _slideDirection * _slideSpeed;
-                SetState(RunnerState.Normal);
-                Jump(settings.JumpForce * settings.SlideJumpMultiplier);
-            }
-            else if (grounded)
-                Jump(settings.JumpForce);
-            else if (onWall)
-            {
-                _rb.linearVelocity = new Vector2(-wallSide * settings.WallJumpForce.x, settings.WallJumpForce.y);
-                _carriedSpeed = -wallSide * settings.WallJumpForce.x;
-                _wallJumpLockTimer = settings.WallJumpControlLock;
-                _airJumpsLeft = settings.MaxAirJumps;
-            }
-            else if (_airJumpsLeft > 0)
-            {
-                Jump(settings.JumpForce);
-                _airJumpsLeft--;
-            }
-        }
+        _rb.linearVelocity = _motor.Velocity;
+        if (_motor.State != previousState)
+            ApplyColliderHeight(_motor.State);
 
         _jumpRequested = false;
-    }
-
-    private void Jump(float force)
-    {
-        _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, force);
     }
 
     private bool CheckGrounded()
@@ -167,35 +121,8 @@ public class RunnerController : MonoBehaviour, IRunnerView
         return !Physics2D.OverlapCircle(ceilingCheck.position, settings.CeilingCheckRadius, groundLayer);
     }
 
-    private void UpdateState(bool grounded)
+    private void ApplyColliderHeight(RunnerState newState)
     {
-        if (_input.SlideHeld && grounded && _state == RunnerState.Normal)
-        {
-            float currentSpeed = Mathf.Abs(_rb.linearVelocity.x);
-
-            if (currentSpeed >= settings.SlideStartSpeed)
-            {
-                _slideSpeed = currentSpeed * settings.SlideBoost;
-                _slideDirection = Mathf.Sign(_rb.linearVelocity.x);
-                SetState(RunnerState.Sliding);
-            }
-            else
-                SetState(RunnerState.Crouching);
-        }
-        else if (_state == RunnerState.Sliding)
-        {
-            _slideSpeed -= settings.SlideDeceleration * Time.fixedDeltaTime;
-            if (_slideSpeed <= settings.CrouchSpeed)
-                SetState(RunnerState.Crouching);
-        }
-
-        if (!_input.SlideHeld && _state != RunnerState.Normal && CanStandUp())
-            SetState(RunnerState.Normal);
-    }
-
-    private void SetState(RunnerState newState)
-    {
-        _state = newState;
         float height = newState == RunnerState.Normal ? settings.StandHeight : settings.CrouchHeight;
 
         bodyCollider.size = new Vector2(bodyCollider.size.x, height);

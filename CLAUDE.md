@@ -90,6 +90,13 @@ Részletes átadó: Claude Docs, „ekke-deathrun-game – hol tartunk”: https
 
 Ezzel a 4. hét listája és a 6. lépés (reakcióidő + profilok) kész.
 
+**Folyamatban (2026. nov. 19., `feat/sim-planner` ág, még nincs commitolva, a felhasználó tesztje után):** dobozszenzor + szimulációs tervező (terv: `~/.claude/plans/rustling-enchanting-spring.md`; a research után a helyi előre-szimuláció mellett döntöttünk, platformgráf nélkül).
+- `RunnerMotor` (Characters): a mozgásszabályok fizika nélkül; a `RunnerController` és a bot-szimuláció is ezt hívja.
+- `OccupancyMap` (0,25 m-es közös rács, a csapdák colliderei nélkül) + `BoxSensor` (látóablak és csapda-dobozok a `BotPerception`-ben, késleltetve) + `BotWorldView` (lekérdezés és söprés).
+- `RunnerSimulator` + `Maneuver`/`ManeuverLibrary` (Ground/Air/Wall manőverek) + `SimulationPlanner` (best-first keresés, kb. 120 szimulációs keret, „szabad út” gyorsút, a várakozó és óvatos szabályok a `RuleBasedPlanner.TryCaution`-ből). `BotBrain`: `useSimulation` kapcsoló, `BotState.Maneuver`.
+- Eredmény: activatorként csapda nélkül szinte minden kört egy bot nyer (a kehely-mászás: dupla ugrás a falra → falugrás → falugrás + levegőugrás). A szimuláció és a valóság eltérése többnyire < 0,5 m.
+- Nyitott: a teljes keresés Debug-módú Editorban 10–15 ms (a gyorsút 0,1 ms); az `ActivatorBot` a présnél továbbra is szinte mindenkit megöl (4. pont).
+
 ### Bot-diagnosztika (2026. nov. 18.) – megállapítások
 
 Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkül, ill. futóként az `ActivatorBot` ellen):

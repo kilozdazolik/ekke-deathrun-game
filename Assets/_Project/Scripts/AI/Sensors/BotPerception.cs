@@ -9,6 +9,8 @@ public struct TargetInfo
     public int Direction;
     // közbenső útvonalpontnál hamis
     public bool IsFinish;
+    // a cél trigger-területe; a szimuláció ebbe belépve tekinti célba értnek a futót
+    public Rect Area;
 }
 
 public struct SelfInfo
@@ -23,6 +25,8 @@ public struct SelfInfo
     public int WallSide;
     public Vector2 Velocity;
     public int AirJumpsLeft;
+    // a teljes mozgásállapot, ebből indul a tervező szimulációja
+    public RunnerMotorState Motor;
 
     // A MovementSettings-ből számolt értékek, sík talajra.
     // A levegőugrásos távok felső becslések: a levegőugrás a földet érés előtti pillanatban indul.
@@ -100,10 +104,22 @@ public struct SuspiciousInfo
     public int DeathCount;
 }
 
+public enum BoxKind : byte { Solid, Deadly }
+
+// Egy csapda collidere, ahogy a bot látja. A pálya többi része az OccupancyMap-ben van.
+public struct DynamicBox
+{
+    public Rect Rect;
+    public BoxKind Kind;
+    // halálos doboznál: a csapda épp élesben jár
+    public bool IsActive;
+}
+
 // Pillanatkép arról, amit a bot éppen észlel. A szenzorok írják, a tervező olvassa.
 public class BotPerception
 {
     public const int MaxTerrainSamples = 32;
+    public const int MaxDynamicBoxes = 16;
 
     public float Time;
     // hamis, ha a bot halott vagy célba ért
@@ -122,6 +138,13 @@ public class BotPerception
     public HazardInfo Hazard;
     public SuspiciousInfo Suspicious;
 
+    // a pálya mozdulatlan része; minden pillanatképben ugyanaz a közös példány
+    public OccupancyMap Map;
+    // amit a bot a rácsból és a dobozokból lát; ezen kívül nem ismeri a pályát
+    public Rect View;
+    public readonly DynamicBox[] Boxes = new DynamicBox[MaxDynamicBoxes];
+    public int BoxCount;
+
     // A reakcióidő-sor ezzel másol pillanatképet új objektum létrehozása nélkül.
     public void CopyFrom(BotPerception other)
     {
@@ -138,5 +161,10 @@ public class BotPerception
         Walls = other.Walls;
         Hazard = other.Hazard;
         Suspicious = other.Suspicious;
+
+        Map = other.Map;
+        View = other.View;
+        BoxCount = other.BoxCount;
+        System.Array.Copy(other.Boxes, Boxes, other.BoxCount);
     }
 }
