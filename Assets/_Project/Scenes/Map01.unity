@@ -3588,10 +3588,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ab570968f432433e9daf0ee5245927c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ActivatorBot
-  walkSpeed: 8
   buttonReach: 1.5
-  triggerDistance: 2
-  reactionDelay: {x: 0.15, y: 0.35}
+  profiles:
+  - {fileID: 11400000, guid: 84592becc8bfc47a0a7d4b34f0a22380, type: 2}
+  - {fileID: 11400000, guid: 034bff69565f943858c012f8d5edba63, type: 2}
+  - {fileID: 11400000, guid: 85a2b4cddf9014f08a9f75db2447238c, type: 2}
 --- !u!4 &990632725
 Transform:
   m_ObjectHideFlags: 0

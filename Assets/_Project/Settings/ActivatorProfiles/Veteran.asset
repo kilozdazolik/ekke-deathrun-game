@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e64848ee7c44149b5a9bd23fc2156924, type: 3}
+  m_Name: Veteran
+  m_EditorClassIdentifier: Assembly-CSharp::ActivatorProfile
+  <WalkSpeed>k__BackingField: 6
+  <ReactionTime>k__BackingField: {x: 0.15, y: 0.25}
+  <TimingError>k__BackingField: 0.07
+  <Anticipation>k__BackingField: 0.9
+  <Patience>k__BackingField: 0.6
