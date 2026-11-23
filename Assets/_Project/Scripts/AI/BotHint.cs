@@ -1,33 +1,36 @@
 using UnityEngine;
 
-// a Maneuvert csak a SimulationPlanner adja, jelzőre nem állítható be
-public enum BotAction { Jump, DoubleJump, Slide, Wait, Maneuver }
-
-[RequireComponent(typeof(BoxCollider2D))]
-public class BotHint : MonoBehaviour
+namespace Deathrun
 {
-    [SerializeField] private BotAction action = BotAction.Jump;
-    [SerializeField] private float duration = 0.5f; 
+    // a Maneuvert csak a SimulationPlanner adja, jelzőre nem állítható be
+    public enum BotAction { Jump, DoubleJump, Slide, Wait, Maneuver }
 
-    public BotAction Action => action;
-    public float Duration => duration;
-
-    private void Reset()
+    [RequireComponent(typeof(BoxCollider2D))]
+    public class BotHint : MonoBehaviour
     {
-        GetComponent<BoxCollider2D>().isTrigger = true;
-    }
+        [SerializeField] private BotAction action = BotAction.Jump;
+        [SerializeField] private float duration = 0.5f; 
 
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = action switch
+        public BotAction Action => action;
+        public float Duration => duration;
+
+        private void Reset()
         {
-            BotAction.Jump => Color.green,
-            BotAction.DoubleJump => Color.cyan,
-            BotAction.Slide => Color.yellow,
-            _ => Color.red
-        };
+            GetComponent<BoxCollider2D>().isTrigger = true;
+        }
 
-        Bounds b = GetComponent<BoxCollider2D>().bounds;
-        Gizmos.DrawWireCube(b.center, b.size);
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = action switch
+            {
+                BotAction.Jump => Color.green,
+                BotAction.DoubleJump => Color.cyan,
+                BotAction.Slide => Color.yellow,
+                _ => Color.red
+            };
+
+            Bounds b = GetComponent<BoxCollider2D>().bounds;
+            Gizmos.DrawWireCube(b.center, b.size);
+        }
     }
 }

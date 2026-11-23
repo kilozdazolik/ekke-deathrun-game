@@ -3,324 +3,327 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum RoundState
+namespace Deathrun
 {
-    RoleSelect,
-    Countdown,
-    Running,
-    RoundOver
-}
-
-public enum RoundWinner
-{
-    None,
-    Runners,
-    Activator
-}
-
-public enum PlayerRole
-{
-    Runner,
-    Activator
-}
-
-// Szerepválasztás után a kör menete: visszaszámlálás → futás → eredmény → új kör.
-// A futók nyernek, ha bármelyikük beér; az activator, ha mind meghaltak.
-public class GameManager : MonoBehaviour
-{
-    [Header("Round")]
-    [SerializeField] private float countdownSeconds = 3f;
-    [SerializeField] private float roundOverSeconds = 4f;
-    [SerializeField] private int matchSeed = 12345;
-
-    [Header("Colors")]
-    [SerializeField] private float colorSaturation = 0.65f;
-    [SerializeField] private float colorBrightness = 0.95f;
-
-    [Header("Bots")]
-    // meccsenként keverve kapják a botok; üresen mindegyik a saját vagy az alapprofilját használja
-    [SerializeField] private BotProfile[] botProfiles;
-
-    [Header("Roles")]
-    [SerializeField] private RunnerHealth playerRunner;
-    [SerializeField] private TrapActivator playerActivator;
-    [SerializeField] private ActivatorBot activatorBot;
-    [SerializeField] private CinemachineCamera playerCamera;
-
-    [Header("Keys")]
-    [SerializeField] private Key runnerKey = Key.Digit1;
-    [SerializeField] private Key activatorKey = Key.Digit2;
-    [SerializeField] private Key restartKey = Key.R;
-    [SerializeField] private Key roleMenuKey = Key.Escape;
-
-    public RoundState State { get; private set; }
-    public RoundWinner Winner { get; private set; }
-    public PlayerRole Role { get; private set; }
-    public int Round { get; private set; }
-    public int RunnerCount => _runners.Count;
-    public int RunnersAlive => CountAlive();
-    public float TimeLeft => Mathf.Max(0f, _stateEnd - Time.time);
-    public float TimeInState => Time.time - _stateStart;
-    public IReadOnlyList<RunnerHealth> Runners => _runners;
-    public RunnerHealth PlayerRunner => playerRunner;
-    public CinemachineCamera PlayerCamera => playerCamera;
-
-    public event System.Action<RoundState> StateChanged;
-
-    private readonly List<RunnerHealth> _runners = new List<RunnerHealth>();
-    private TrapActivator[] _activators = System.Array.Empty<TrapActivator>();
-    private Trap[] _traps;
-    private BotIdentity[] _bots;
-    private FinishLine _finish;
-    private float _stateStart;
-    private float _stateEnd;
-    private int _match;
-
-    private bool BotDirects => Role == PlayerRole.Runner && activatorBot != null;
-
-    private void Awake()
+    public enum RoundState
     {
-        _traps = FindObjectsByType<Trap>();
-        _bots = FindObjectsByType<BotIdentity>();
-        _finish = FindAnyObjectByType<FinishLine>();
-        CollectParticipants();
+        RoleSelect,
+        Countdown,
+        Running,
+        RoundOver
     }
 
-    private void OnEnable()
+    public enum RoundWinner
     {
-        if (_finish != null) _finish.RunnerFinished += OnRunnerFinished;
+        None,
+        Runners,
+        Activator
     }
 
-    private void OnDisable()
+    public enum PlayerRole
     {
-        if (_finish != null) _finish.RunnerFinished -= OnRunnerFinished;
-        SetDeathListeners(false);
+        Runner,
+        Activator
     }
 
-    private void Start()
+    // Szerepválasztás után a kör menete: visszaszámlálás → futás → eredmény → új kör.
+    // A futók nyernek, ha bármelyikük beér; az activator, ha mind meghaltak.
+    public class GameManager : MonoBehaviour
     {
-        OpenRoleMenu();
-    }
+        [Header("Round")]
+        [SerializeField] private float countdownSeconds = 3f;
+        [SerializeField] private float roundOverSeconds = 4f;
+        [SerializeField] private int matchSeed = 12345;
 
-    private void Update()
-    {
-        if (State == RoundState.RoleSelect)
+        [Header("Colors")]
+        [SerializeField] private float colorSaturation = 0.65f;
+        [SerializeField] private float colorBrightness = 0.95f;
+
+        [Header("Bots")]
+        // meccsenként keverve kapják a botok; üresen mindegyik a saját vagy az alapprofilját használja
+        [SerializeField] private BotProfile[] botProfiles;
+
+        [Header("Roles")]
+        [SerializeField] private RunnerHealth playerRunner;
+        [SerializeField] private TrapActivator playerActivator;
+        [SerializeField] private ActivatorBot activatorBot;
+        [SerializeField] private CinemachineCamera playerCamera;
+
+        [Header("Keys")]
+        [SerializeField] private Key runnerKey = Key.Digit1;
+        [SerializeField] private Key activatorKey = Key.Digit2;
+        [SerializeField] private Key restartKey = Key.R;
+        [SerializeField] private Key roleMenuKey = Key.Escape;
+
+        public RoundState State { get; private set; }
+        public RoundWinner Winner { get; private set; }
+        public PlayerRole Role { get; private set; }
+        public int Round { get; private set; }
+        public int RunnerCount => _runners.Count;
+        public int RunnersAlive => CountAlive();
+        public float TimeLeft => Mathf.Max(0f, _stateEnd - Time.time);
+        public float TimeInState => Time.time - _stateStart;
+        public IReadOnlyList<RunnerHealth> Runners => _runners;
+        public RunnerHealth PlayerRunner => playerRunner;
+        public CinemachineCamera PlayerCamera => playerCamera;
+
+        public event System.Action<RoundState> StateChanged;
+
+        private readonly List<RunnerHealth> _runners = new List<RunnerHealth>();
+        private TrapActivator[] _activators = System.Array.Empty<TrapActivator>();
+        private Trap[] _traps;
+        private BotIdentity[] _bots;
+        private FinishLine _finish;
+        private float _stateStart;
+        private float _stateEnd;
+        private int _match;
+
+        private bool BotDirects => Role == PlayerRole.Runner && activatorBot != null;
+
+        private void Awake()
         {
-            if (Pressed(runnerKey)) ChooseRole(PlayerRole.Runner);
-            else if (Pressed(activatorKey)) ChooseRole(PlayerRole.Activator);
-            return;
+            _traps = FindObjectsByType<Trap>();
+            _bots = FindObjectsByType<BotIdentity>();
+            _finish = FindAnyObjectByType<FinishLine>();
+            CollectParticipants();
         }
 
-        if (Pressed(roleMenuKey))
+        private void OnEnable()
+        {
+            if (_finish != null) _finish.RunnerFinished += OnRunnerFinished;
+        }
+
+        private void OnDisable()
+        {
+            if (_finish != null) _finish.RunnerFinished -= OnRunnerFinished;
+            SetDeathListeners(false);
+        }
+
+        private void Start()
         {
             OpenRoleMenu();
-            return;
         }
 
-        if (Pressed(restartKey))
+        private void Update()
         {
+            if (State == RoundState.RoleSelect)
+            {
+                if (Pressed(runnerKey)) ChooseRole(PlayerRole.Runner);
+                else if (Pressed(activatorKey)) ChooseRole(PlayerRole.Activator);
+                return;
+            }
+
+            if (Pressed(roleMenuKey))
+            {
+                OpenRoleMenu();
+                return;
+            }
+
+            if (Pressed(restartKey))
+            {
+                StartRound();
+                return;
+            }
+
+            if (Time.time < _stateEnd) return;
+
+            if (State == RoundState.Countdown)
+            {
+                SetFrozen(false);
+                Enter(RoundState.Running, float.PositiveInfinity);
+            }
+            else if (State == RoundState.RoundOver)
+            {
+                StartRound();
+            }
+        }
+
+        public void OpenRoleMenu()
+        {
+            SetFrozen(true);
+            Enter(RoundState.RoleSelect, float.PositiveInfinity);
+        }
+
+        // a nem választott szerep játékos-karaktere kikerül a játékból, helyette bot játszik
+        public void ChooseRole(PlayerRole role)
+        {
+            Role = role;
+
+            if (playerRunner != null) playerRunner.gameObject.SetActive(role == PlayerRole.Runner);
+            if (playerActivator != null) playerActivator.gameObject.SetActive(role == PlayerRole.Activator);
+
+            Transform followed = role == PlayerRole.Runner
+                ? playerRunner != null ? playerRunner.transform : null
+                : playerActivator != null ? playerActivator.transform : null;
+
+            if (playerCamera != null && followed != null)
+                playerCamera.Follow = followed;
+
+            CollectParticipants();
+            AssignColors();
+            AssignProfiles();
+            DeathMemory.Shared.Clear();
+            if (BloodSplatter.Active != null) BloodSplatter.Active.Clear();
+            Round = 0;
             StartRound();
-            return;
         }
 
-        if (Time.time < _stateEnd) return;
-
-        if (State == RoundState.Countdown)
+        private void StartRound()
         {
-            SetFrozen(false);
-            Enter(RoundState.Running, float.PositiveInfinity);
+            Round++;
+            Winner = RoundWinner.None;
+
+            foreach (Trap trap in _traps)
+                trap.ResetTrap();
+
+            // előbb a mag: a botok újraéledéskor már ebből sorsolnak
+            foreach (BotIdentity bot in _bots)
+                bot.Reseed(matchSeed + Round);
+
+            foreach (RunnerHealth runner in _runners)
+                runner.Respawn();
+
+            if (BotDirects)
+                activatorBot.BeginRound(_runners, matchSeed + Round);
+
+            SetFrozen(true);
+            Enter(RoundState.Countdown, countdownSeconds);
         }
-        else if (State == RoundState.RoundOver)
+
+        private void EndRound(RoundWinner winner)
         {
-            StartRound();
+            Winner = winner;
+            SetFrozen(true);
+            Enter(RoundState.RoundOver, roundOverSeconds);
         }
-    }
 
-    public void OpenRoleMenu()
-    {
-        SetFrozen(true);
-        Enter(RoundState.RoleSelect, float.PositiveInfinity);
-    }
-
-    // a nem választott szerep játékos-karaktere kikerül a játékból, helyette bot játszik
-    public void ChooseRole(PlayerRole role)
-    {
-        Role = role;
-
-        if (playerRunner != null) playerRunner.gameObject.SetActive(role == PlayerRole.Runner);
-        if (playerActivator != null) playerActivator.gameObject.SetActive(role == PlayerRole.Activator);
-
-        Transform followed = role == PlayerRole.Runner
-            ? playerRunner != null ? playerRunner.transform : null
-            : playerActivator != null ? playerActivator.transform : null;
-
-        if (playerCamera != null && followed != null)
-            playerCamera.Follow = followed;
-
-        CollectParticipants();
-        AssignColors();
-        AssignProfiles();
-        DeathMemory.Shared.Clear();
-        if (BloodSplatter.Active != null) BloodSplatter.Active.Clear();
-        Round = 0;
-        StartRound();
-    }
-
-    private void StartRound()
-    {
-        Round++;
-        Winner = RoundWinner.None;
-
-        foreach (Trap trap in _traps)
-            trap.ResetTrap();
-
-        // előbb a mag: a botok újraéledéskor már ebből sorsolnak
-        foreach (BotIdentity bot in _bots)
-            bot.Reseed(matchSeed + Round);
-
-        foreach (RunnerHealth runner in _runners)
-            runner.Respawn();
-
-        if (BotDirects)
-            activatorBot.BeginRound(_runners, matchSeed + Round);
-
-        SetFrozen(true);
-        Enter(RoundState.Countdown, countdownSeconds);
-    }
-
-    private void EndRound(RoundWinner winner)
-    {
-        Winner = winner;
-        SetFrozen(true);
-        Enter(RoundState.RoundOver, roundOverSeconds);
-    }
-
-    private void OnRunnerDied(RunnerHealth runner)
-    {
-        DeathMemory.Shared.Report(runner.transform.position);
-
-        if (State == RoundState.Running && CountAlive() == 0)
-            EndRound(RoundWinner.Activator);
-    }
-
-    private void OnRunnerFinished(RunnerHealth runner)
-    {
-        if (State == RoundState.Running && _runners.Contains(runner))
-            EndRound(RoundWinner.Runners);
-    }
-
-    // Csak az aktív objektumokat gyűjti, így a kikapcsolt játékos-karakter nem számít.
-    // Az activator is futó-prefabból készül, de nem versenyez.
-    private void CollectParticipants()
-    {
-        SetDeathListeners(false);
-        _runners.Clear();
-
-        foreach (RunnerHealth runner in FindObjectsByType<RunnerHealth>())
+        private void OnRunnerDied(RunnerHealth runner)
         {
-            if (runner.GetComponent<TrapActivator>() == null)
-                _runners.Add(runner);
+            DeathMemory.Shared.Report(runner.transform.position);
+
+            if (State == RoundState.Running && CountAlive() == 0)
+                EndRound(RoundWinner.Activator);
         }
 
-        _activators = FindObjectsByType<TrapActivator>();
-        SetDeathListeners(true);
-    }
-
-    // Egyenletesen elosztott árnyalatok, hogy a futók jól megkülönböztethetők legyenek;
-    // a kiinduló árnyalat a magból és a meccs sorszámából jön: meccsenként más, de ismételhető.
-    private void AssignColors()
-    {
-        _match++;
-        var random = new System.Random(matchSeed + _match * 7919);
-        float offset = (float)random.NextDouble();
-
-        for (int i = 0; i < _runners.Count; i++)
+        private void OnRunnerFinished(RunnerHealth runner)
         {
-            RunnerAppearance appearance = _runners[i].GetComponent<RunnerAppearance>();
-            if (appearance == null) continue;
-
-            float hue = (offset + (float)i / _runners.Count) % 1f;
-            appearance.SetColor(Color.HSVToRGB(hue, colorSaturation, colorBrightness));
+            if (State == RoundState.Running && _runners.Contains(runner))
+                EndRound(RoundWinner.Runners);
         }
-    }
 
-    // Keverés után sorban osztja ki, így minden profil előfordul, ha van elég bot.
-    private void AssignProfiles()
-    {
-        if (botProfiles == null || botProfiles.Length == 0) return;
-
-        var random = new System.Random(matchSeed + _match * 104729);
-        BotProfile[] order = (BotProfile[])botProfiles.Clone();
-        for (int i = order.Length - 1; i > 0; i--)
+        // Csak az aktív objektumokat gyűjti, így a kikapcsolt játékos-karakter nem számít.
+        // Az activator is futó-prefabból készül, de nem versenyez.
+        private void CollectParticipants()
         {
-            int j = random.Next(i + 1);
-            (order[i], order[j]) = (order[j], order[i]);
+            SetDeathListeners(false);
+            _runners.Clear();
+
+            foreach (RunnerHealth runner in FindObjectsByType<RunnerHealth>())
+            {
+                if (runner.GetComponent<TrapActivator>() == null)
+                    _runners.Add(runner);
+            }
+
+            _activators = FindObjectsByType<TrapActivator>();
+            SetDeathListeners(true);
         }
 
-        for (int i = 0; i < _bots.Length; i++)
-            _bots[i].SetProfile(order[i % order.Length]);
-    }
-
-    private void SetDeathListeners(bool listen)
-    {
-        foreach (RunnerHealth runner in _runners)
+        // Egyenletesen elosztott árnyalatok, hogy a futók jól megkülönböztethetők legyenek;
+        // a kiinduló árnyalat a magból és a meccs sorszámából jön: meccsenként más, de ismételhető.
+        private void AssignColors()
         {
-            runner.Died -= OnRunnerDied;
-            if (listen) runner.Died += OnRunnerDied;
-        }
-    }
+            _match++;
+            var random = new System.Random(matchSeed + _match * 7919);
+            float offset = (float)random.NextDouble();
 
-    // Visszaszámlálás alatt, a kör végén és a menüben senki nem mozoghat és nem süthet el csapdát.
-    private void SetFrozen(bool frozen)
-    {
-        foreach (RunnerHealth runner in _runners)
+            for (int i = 0; i < _runners.Count; i++)
+            {
+                RunnerAppearance appearance = _runners[i].GetComponent<RunnerAppearance>();
+                if (appearance == null) continue;
+
+                float hue = (offset + (float)i / _runners.Count) % 1f;
+                appearance.SetColor(Color.HSVToRGB(hue, colorSaturation, colorBrightness));
+            }
+        }
+
+        // Keverés után sorban osztja ki, így minden profil előfordul, ha van elég bot.
+        private void AssignProfiles()
         {
-            if (runner.IsAlive)
-                runner.GetComponent<RunnerController>().enabled = !frozen;
+            if (botProfiles == null || botProfiles.Length == 0) return;
+
+            var random = new System.Random(matchSeed + _match * 104729);
+            BotProfile[] order = (BotProfile[])botProfiles.Clone();
+            for (int i = order.Length - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+
+            for (int i = 0; i < _bots.Length; i++)
+                _bots[i].SetProfile(order[i % order.Length]);
         }
 
-        foreach (TrapActivator activator in _activators)
+        private void SetDeathListeners(bool listen)
         {
-            activator.enabled = !frozen;
-
-            RunnerController body = activator.GetComponent<RunnerController>();
-            if (body != null) body.enabled = !frozen;
+            foreach (RunnerHealth runner in _runners)
+            {
+                runner.Died -= OnRunnerDied;
+                if (listen) runner.Died += OnRunnerDied;
+            }
         }
 
-        if (activatorBot != null)
-            activatorBot.enabled = !frozen && BotDirects;
-    }
-
-    private void Enter(RoundState state, float duration)
-    {
-        State = state;
-        _stateStart = Time.time;
-        _stateEnd = Time.time + duration;
-        StateChanged?.Invoke(state);
-    }
-
-    private int CountAlive()
-    {
-        int alive = 0;
-        foreach (RunnerHealth runner in _runners)
+        // Visszaszámlálás alatt, a kör végén és a menüben senki nem mozoghat és nem süthet el csapdát.
+        private void SetFrozen(bool frozen)
         {
-            if (runner.IsAlive) alive++;
+            foreach (RunnerHealth runner in _runners)
+            {
+                if (runner.IsAlive)
+                    runner.GetComponent<RunnerController>().enabled = !frozen;
+            }
+
+            foreach (TrapActivator activator in _activators)
+            {
+                activator.enabled = !frozen;
+
+                RunnerController body = activator.GetComponent<RunnerController>();
+                if (body != null) body.enabled = !frozen;
+            }
+
+            if (activatorBot != null)
+                activatorBot.enabled = !frozen && BotDirects;
         }
 
-        return alive;
-    }
+        private void Enter(RoundState state, float duration)
+        {
+            State = state;
+            _stateStart = Time.time;
+            _stateEnd = Time.time + duration;
+            StateChanged?.Invoke(state);
+        }
 
-    public void QuitGame()
-    {
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
-    }
+        private int CountAlive()
+        {
+            int alive = 0;
+            foreach (RunnerHealth runner in _runners)
+            {
+                if (runner.IsAlive) alive++;
+            }
 
-    private static bool Pressed(Key key)
-    {
-        return Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+            return alive;
+        }
+
+        public void QuitGame()
+        {
+    #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+    #else
+            Application.Quit();
+    #endif
+        }
+
+        private static bool Pressed(Key key)
+        {
+            return Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+        }
     }
 }

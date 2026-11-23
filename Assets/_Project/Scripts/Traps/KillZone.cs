@@ -1,20 +1,23 @@
 using UnityEngine;
 
-public class KillZone : MonoBehaviour
+namespace Deathrun
 {
-    [SerializeField] private DeathCause cause = DeathCause.Generic;
-
-    private Collider2D _collider;
-
-    private void Awake()
+    public class KillZone : MonoBehaviour
     {
-        _collider = GetComponent<Collider2D>();
-    }
+        [SerializeField] private DeathCause cause = DeathCause.Generic;
 
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        RunnerHealth health = other.GetComponentInParent<RunnerHealth>();
-        if (health != null)
-            health.Kill(cause, _collider);
+        private Collider2D _collider;
+
+        private void Awake()
+        {
+            _collider = GetComponent<Collider2D>();
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            RunnerHealth health = other.GetComponentInParent<RunnerHealth>();
+            if (health != null)
+                health.Kill(cause, _collider);
+        }
     }
 }

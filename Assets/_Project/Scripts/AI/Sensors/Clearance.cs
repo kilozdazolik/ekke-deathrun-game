@@ -1,7 +1,10 @@
-// Hogyan fér át a futó egy helyen: állva, csak guggolva, vagy sehogy.
-public enum Clearance
+namespace Deathrun
 {
-    Standing,
-    Crouching,
-    Blocked
+    // Hogyan fér át a futó egy helyen: állva, csak guggolva, vagy sehogy.
+    public enum Clearance
+    {
+        Standing,
+        Crouching,
+        Blocked
+    }
 }

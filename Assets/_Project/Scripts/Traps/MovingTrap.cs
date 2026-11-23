@@ -1,64 +1,67 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-public class MovingTrap : Trap
+namespace Deathrun
 {
-    [FormerlySerializedAs("spikes")]     [SerializeField] private Transform movingPart;
-    [FormerlySerializedAs("riseHeight")] [SerializeField] private float distance = 1f;
-    [SerializeField] private float riseTime = 0.08f;
-    [SerializeField] private float stayTime = 1f;
-    [SerializeField] private float lowerTime = 0.5f;
-    [SerializeField] private Vector2 direction = Vector2.up;
-
-    private Vector3 _hiddenPos;
-    private bool _striking;
-
-    private Vector3 ShownPos => _hiddenPos + (Vector3)direction.normalized * distance;
-    private float StrikeDuration => riseTime + stayTime + lowerTime;
-    private float Elapsed => Time.time - ActivationTime;
-
-    public override bool IsDangerous => Elapsed < StrikeDuration;
-    public override float TimeUntilSafe => Mathf.Max(0f, StrikeDuration - Elapsed);
-    public override float StrikeDelay => riseTime;
-
-    private void Awake()
+    public class MovingTrap : Trap
     {
-        _hiddenPos = movingPart.localPosition;
-    }
+        [FormerlySerializedAs("spikes")]     [SerializeField] private Transform movingPart;
+        [FormerlySerializedAs("riseHeight")] [SerializeField] private float distance = 1f;
+        [SerializeField] private float riseTime = 0.08f;
+        [SerializeField] private float stayTime = 1f;
+        [SerializeField] private float lowerTime = 0.5f;
+        [SerializeField] private Vector2 direction = Vector2.up;
 
-    protected override void OnActivate()
-    {
-        _striking = true;
-    }
+        private Vector3 _hiddenPos;
+        private bool _striking;
 
-    protected override void OnReset()
-    {
-        _striking = false;
-        movingPart.localPosition = _hiddenPos;
-    }
+        private Vector3 ShownPos => _hiddenPos + (Vector3)direction.normalized * distance;
+        private float StrikeDuration => riseTime + stayTime + lowerTime;
+        private float Elapsed => Time.time - ActivationTime;
 
-    private void Update()
-    {
-        if (!_striking) return;
+        public override bool IsDangerous => Elapsed < StrikeDuration;
+        public override float TimeUntilSafe => Mathf.Max(0f, StrikeDuration - Elapsed);
+        public override float StrikeDelay => riseTime;
 
-        movingPart.localPosition = PositionAt(Elapsed);
-        _striking = IsDangerous;
-    }
+        private void Awake()
+        {
+            _hiddenPos = movingPart.localPosition;
+        }
 
-    // A hely csak az indítás óta eltelt időtől függ, nem attól, hány képkocka futott le közben.
-    private Vector3 PositionAt(float elapsed)
-    {
-        if (elapsed < riseTime)
-            return Vector3.Lerp(_hiddenPos, ShownPos, elapsed / riseTime);
+        protected override void OnActivate()
+        {
+            _striking = true;
+        }
 
-        elapsed -= riseTime;
-        if (elapsed < stayTime)
-            return ShownPos;
+        protected override void OnReset()
+        {
+            _striking = false;
+            movingPart.localPosition = _hiddenPos;
+        }
 
-        elapsed -= stayTime;
-        if (elapsed < lowerTime)
-            return Vector3.Lerp(ShownPos, _hiddenPos, elapsed / lowerTime);
+        private void Update()
+        {
+            if (!_striking) return;
 
-        return _hiddenPos;
+            movingPart.localPosition = PositionAt(Elapsed);
+            _striking = IsDangerous;
+        }
+
+        // A hely csak az indítás óta eltelt időtől függ, nem attól, hány képkocka futott le közben.
+        private Vector3 PositionAt(float elapsed)
+        {
+            if (elapsed < riseTime)
+                return Vector3.Lerp(_hiddenPos, ShownPos, elapsed / riseTime);
+
+            elapsed -= riseTime;
+            if (elapsed < stayTime)
+                return ShownPos;
+
+            elapsed -= stayTime;
+            if (elapsed < lowerTime)
+                return Vector3.Lerp(ShownPos, _hiddenPos, elapsed / lowerTime);
+
+            return _hiddenPos;
+        }
     }
 }

@@ -1,76 +1,79 @@
 using UnityEngine;
 
-// Közös tervezési keret képkockánként: sok botnál se fusson egy képkockában túl sok keresés.
-// A keresések időszeleteket kapnak, és a következő képkockában ott folytatják, ahol abbahagyták.
-public static class PlanningBudget
+namespace Deathrun
 {
-    public const float FrameMilliseconds = 2f;
-    // Aki ennyi ideje nem kapott szeletet, akkor is kap egy kicsit, ha a keret elfogyott,
-    // de képkockánként csak egy ilyen van: különben a kör elején mindenki egyszerre jönne.
-    public const float MaxWait = 0.1f;
-    public const float MinSliceMilliseconds = 0.5f;
-
-    private static int _frame = -1;
-    private static float _spent;
-    private static bool _guardUsed;
-
-    // mérésekhez
-    public static float LastFrameMilliseconds { get; private set; }
-    public static float PeakFrameMilliseconds { get; private set; }
-    public static int Searches { get; private set; }
-    public static int Reuses { get; private set; }
-    public static int Deferrals { get; private set; }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
+    // Közös tervezési keret képkockánként: sok botnál se fusson egy képkockában túl sok keresés.
+    // A keresések időszeleteket kapnak, és a következő képkockában ott folytatják, ahol abbahagyták.
+    public static class PlanningBudget
     {
-        _frame = -1;
-        _spent = 0f;
-        _guardUsed = false;
-        ResetStats();
-    }
+        public const float FrameMilliseconds = 2f;
+        // Aki ennyi ideje nem kapott szeletet, akkor is kap egy kicsit, ha a keret elfogyott,
+        // de képkockánként csak egy ilyen van: különben a kör elején mindenki egyszerre jönne.
+        public const float MaxWait = 0.1f;
+        public const float MinSliceMilliseconds = 0.5f;
 
-    public static void ResetStats()
-    {
-        LastFrameMilliseconds = PeakFrameMilliseconds = 0f;
-        Searches = Reuses = Deferrals = 0;
-    }
+        private static int _frame = -1;
+        private static float _spent;
+        private static bool _guardUsed;
 
-    // ennyi milliszekundumot kereshet most; 0, ha ebben a képkockában már nem jut neki
-    public static float Slice(float waitingSince)
-    {
-        Roll();
-        float remaining = FrameMilliseconds - _spent;
-        if (remaining >= MinSliceMilliseconds) return remaining;
+        // mérésekhez
+        public static float LastFrameMilliseconds { get; private set; }
+        public static float PeakFrameMilliseconds { get; private set; }
+        public static int Searches { get; private set; }
+        public static int Reuses { get; private set; }
+        public static int Deferrals { get; private set; }
 
-        if (!_guardUsed && Time.time - waitingSince >= MaxWait)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
         {
-            _guardUsed = true;
-            return MinSliceMilliseconds;
+            _frame = -1;
+            _spent = 0f;
+            _guardUsed = false;
+            ResetStats();
         }
 
-        Deferrals++;
-        return 0f;
-    }
+        public static void ResetStats()
+        {
+            LastFrameMilliseconds = PeakFrameMilliseconds = 0f;
+            Searches = Reuses = Deferrals = 0;
+        }
 
-    public static void CountSearch() => Searches++;
+        // ennyi milliszekundumot kereshet most; 0, ha ebben a képkockában már nem jut neki
+        public static float Slice(float waitingSince)
+        {
+            Roll();
+            float remaining = FrameMilliseconds - _spent;
+            if (remaining >= MinSliceMilliseconds) return remaining;
 
-    public static void CountReuse() => Reuses++;
+            if (!_guardUsed && Time.time - waitingSince >= MaxWait)
+            {
+                _guardUsed = true;
+                return MinSliceMilliseconds;
+            }
 
-    public static void Spend(float milliseconds)
-    {
-        Roll();
-        _spent += milliseconds;
-        PeakFrameMilliseconds = Mathf.Max(PeakFrameMilliseconds, _spent);
-    }
+            Deferrals++;
+            return 0f;
+        }
 
-    private static void Roll()
-    {
-        if (_frame == Time.frameCount) return;
+        public static void CountSearch() => Searches++;
 
-        LastFrameMilliseconds = _spent;
-        _frame = Time.frameCount;
-        _spent = 0f;
-        _guardUsed = false;
+        public static void CountReuse() => Reuses++;
+
+        public static void Spend(float milliseconds)
+        {
+            Roll();
+            _spent += milliseconds;
+            PeakFrameMilliseconds = Mathf.Max(PeakFrameMilliseconds, _spent);
+        }
+
+        private static void Roll()
+        {
+            if (_frame == Time.frameCount) return;
+
+            LastFrameMilliseconds = _spent;
+            _frame = Time.frameCount;
+            _spent = 0f;
+            _guardUsed = false;
+        }
     }
 }

@@ -1,25 +1,28 @@
 using UnityEngine;
 
-public class PlayerRunnerInput : MonoBehaviour, IRunnerInput   
+namespace Deathrun
 {
-    private GameControls _controls;                              
-
-    private void Awake()                                         
+    public class PlayerRunnerInput : MonoBehaviour, IRunnerInput   
     {
-        _controls = new GameControls();
-    }
+        private GameControls _controls;                              
 
-    private void OnEnable()                                      
-    {
-        _controls.Runner.Enable();
-    }
+        private void Awake()                                         
+        {
+            _controls = new GameControls();
+        }
 
-    private void OnDisable()
-    {
-        _controls.Runner.Disable();
-    }
+        private void OnEnable()                                      
+        {
+            _controls.Runner.Enable();
+        }
 
-    public float Move => _controls.Runner.Move.ReadValue<float>();        
-    public bool JumpPressed => _controls.Runner.Jump.WasPressedThisFrame();
-    public bool SlideHeld => _controls.Runner.Slide.IsPressed();
+        private void OnDisable()
+        {
+            _controls.Runner.Disable();
+        }
+
+        public float Move => _controls.Runner.Move.ReadValue<float>();        
+        public bool JumpPressed => _controls.Runner.Jump.WasPressedThisFrame();
+        public bool SlideHeld => _controls.Runner.Slide.IsPressed();
+    }
 }

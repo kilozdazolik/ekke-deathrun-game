@@ -1,26 +1,29 @@
 using UnityEngine;
 
-[RequireComponent(typeof(BoxCollider2D))]
-public class FinishLine : MonoBehaviour
+namespace Deathrun
 {
-    public event System.Action<RunnerHealth> RunnerFinished;
-
-    private void Reset()
+    [RequireComponent(typeof(BoxCollider2D))]
+    public class FinishLine : MonoBehaviour
     {
-        GetComponent<BoxCollider2D>().isTrigger = true;
-    }
+        public event System.Action<RunnerHealth> RunnerFinished;
 
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        RunnerHealth health = other.GetComponentInParent<RunnerHealth>();
-        if (health != null && health.IsAlive)
-            RunnerFinished?.Invoke(health);
-    }
+        private void Reset()
+        {
+            GetComponent<BoxCollider2D>().isTrigger = true;
+        }
 
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.green;
-        Bounds b = GetComponent<BoxCollider2D>().bounds;
-        Gizmos.DrawWireCube(b.center, b.size);
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            RunnerHealth health = other.GetComponentInParent<RunnerHealth>();
+            if (health != null && health.IsAlive)
+                RunnerFinished?.Invoke(health);
+        }
+
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = Color.green;
+            Bounds b = GetComponent<BoxCollider2D>().bounds;
+            Gizmos.DrawWireCube(b.center, b.size);
+        }
     }
 }

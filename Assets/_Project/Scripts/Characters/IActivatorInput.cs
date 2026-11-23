@@ -1,6 +1,9 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-public interface IActivatorInput
+namespace Deathrun
 {
-    bool ActivatePressed { get; }
+    public interface IActivatorInput
+    {
+        bool ActivatePressed { get; }
+    }
 }

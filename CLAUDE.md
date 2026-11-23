@@ -65,7 +65,9 @@ Minden saját kód: `Assets/_Project/`. Mappák: `Scripts/{Core,Characters,Traps
 - Prefabok: `Runner`, `BotRunner` (prefab-változat).
 - Kamera: Cinemachine 2D.
 
-**Ismert technikai adósság:** a RunnerController nagy (később szétszedni); a névterek nem egységesek; a régi kikapcsolt `Capsule` placeholder törölhető a Runner alól; a `TrapActivator` elavult `FindObjectsByType(FindObjectsSortMode)` hívást használ (CS0618 warning).
+**Névtér:** minden saját script a `Deathrun` névtérben van (a generált `GameControls` kivételével); új scriptet is ide tegyél. CLI-s `script eval`-ban: `Deathrun.GameManager` stb.
+
+**Technikai adósság:** a nov. 23-i takarítás óta nincs ismert (a `RunnerController` mozgáslogikája a `RunnerMotor`-ban, a `Capsule` placeholder és a CS0618 warning megszűnt). Nyitott: a Unity-verzió commitolása (3. pont).
 
 ## 5. Elfogadott architektúra-döntések
 

@@ -1,55 +1,58 @@
 using UnityEngine;
 
-[System.Serializable]
-public class TerrainSensor : ISensor
+namespace Deathrun
 {
-    [SerializeField] private float spacing = 0.5f;
-    // a hatótáv a legnagyobb ugrástáv ennyiszerese
-    [SerializeField] private float rangeMultiplier = 1.2f;
-    // ennél mélyebben már nem keres talajt, az szakadék
-    [SerializeField] private float maxDrop = 6f;
-
-    public void Sense(BotSenseContext ctx, BotPerception p)
+    [System.Serializable]
+    public class TerrainSensor : ISensor
     {
-        float step = Mathf.Max(spacing, 0.1f);
-        float range = p.Self.MaxJumpDistance * rangeMultiplier * ctx.SightMultiplier;
-        int count = Mathf.Min(Mathf.CeilToInt(range / step), p.Terrain.Length);
+        [SerializeField] private float spacing = 0.5f;
+        // a hatótáv a legnagyobb ugrástáv ennyiszerese
+        [SerializeField] private float rangeMultiplier = 1.2f;
+        // ennél mélyebben már nem keres talajt, az szakadék
+        [SerializeField] private float maxDrop = 6f;
 
-        Vector2 feet = p.Self.Feet;
-        float probeTop = ctx.Settings.StandHeight;
-
-        for (int i = 0; i < count; i++)
+        public void Sense(BotSenseContext ctx, BotPerception p)
         {
-            float x = feet.x + p.Self.Facing * (i + 1) * step;
-            // Fejmagasságból indul: ha ott már fal van, a sugár a fal belsejéből indul,
-            // és a találat a kezdőpont lesz, vagyis "legalább fejmagas akadály".
-            Vector2 origin = new Vector2(x, feet.y + probeTop);
+            float step = Mathf.Max(spacing, 0.1f);
+            float range = p.Self.MaxJumpDistance * rangeMultiplier * ctx.SightMultiplier;
+            int count = Mathf.Min(Mathf.CeilToInt(range / step), p.Terrain.Length);
 
-            bool hit = SensorCast.Nearest(origin, Vector2.down, probeTop + maxDrop,
-                ctx.GroundAndHazardFilter, out RaycastHit2D nearest);
+            Vector2 feet = p.Self.Feet;
+            float probeTop = ctx.Settings.StandHeight;
 
-            p.Terrain[i] = new TerrainSample
+            for (int i = 0; i < count; i++)
             {
-                HasGround = hit,
-                Point = hit ? nearest.point : new Vector2(x, feet.y - maxDrop),
-                Deadly = hit && ctx.IsHazard(nearest.collider)
-            };
+                float x = feet.x + p.Self.Facing * (i + 1) * step;
+                // Fejmagasságból indul: ha ott már fal van, a sugár a fal belsejéből indul,
+                // és a találat a kezdőpont lesz, vagyis "legalább fejmagas akadály".
+                Vector2 origin = new Vector2(x, feet.y + probeTop);
+
+                bool hit = SensorCast.Nearest(origin, Vector2.down, probeTop + maxDrop,
+                    ctx.GroundAndHazardFilter, out RaycastHit2D nearest);
+
+                p.Terrain[i] = new TerrainSample
+                {
+                    HasGround = hit,
+                    Point = hit ? nearest.point : new Vector2(x, feet.y - maxDrop),
+                    Deadly = hit && ctx.IsHazard(nearest.collider)
+                };
+            }
+
+            p.TerrainCount = count;
         }
 
-        p.TerrainCount = count;
-    }
-
-    public void DrawGizmos(BotSenseContext ctx, BotPerception p)
-    {
-        float top = p.Self.Feet.y + ctx.Settings.StandHeight;
-
-        for (int i = 0; i < p.TerrainCount; i++)
+        public void DrawGizmos(BotSenseContext ctx, BotPerception p)
         {
-            TerrainSample sample = p.Terrain[i];
+            float top = p.Self.Feet.y + ctx.Settings.StandHeight;
 
-            Gizmos.color = SensorCast.ColorFor(sample.HasGround, sample.Deadly);
-            Gizmos.DrawLine(new Vector3(sample.Point.x, top), sample.Point);
-            Gizmos.DrawSphere(sample.Point, 0.05f);
+            for (int i = 0; i < p.TerrainCount; i++)
+            {
+                TerrainSample sample = p.Terrain[i];
+
+                Gizmos.color = SensorCast.ColorFor(sample.HasGround, sample.Deadly);
+                Gizmos.DrawLine(new Vector3(sample.Point.x, top), sample.Point);
+                Gizmos.DrawSphere(sample.Point, 0.05f);
+            }
         }
     }
 }

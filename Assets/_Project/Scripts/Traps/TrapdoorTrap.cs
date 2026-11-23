@@ -1,10 +1,12 @@
-﻿using UnityEngine;
+using UnityEngine;
 
+namespace Deathrun
+{
     public class TrapdoorTrap : Trap
     {
         [SerializeField] private Collider2D floorCollider;
         [SerializeField] private SpriteRenderer floorRenderer;
-        
+
         protected override void OnActivate()
         {
             floorCollider.enabled = false;
@@ -17,3 +19,4 @@
             floorRenderer.enabled = true;
         }
     }
+}

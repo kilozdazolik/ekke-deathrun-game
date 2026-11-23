@@ -1,5 +1,8 @@
-public interface ISensor
+namespace Deathrun
 {
-    void Sense(BotSenseContext ctx, BotPerception p);
-    void DrawGizmos(BotSenseContext ctx, BotPerception p);
+    public interface ISensor
+    {
+        void Sense(BotSenseContext ctx, BotPerception p);
+        void DrawGizmos(BotSenseContext ctx, BotPerception p);
+    }
 }

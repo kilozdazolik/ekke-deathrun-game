@@ -1,8 +1,11 @@
 using UnityEngine;
 
-public interface IRunnerInput
+namespace Deathrun
 {
-    float Move { get; }       
-    bool JumpPressed { get; }  
-    bool SlideHeld { get; }   
+    public interface IRunnerInput
+    {
+        float Move { get; }       
+        bool JumpPressed { get; }  
+        bool SlideHeld { get; }   
+    }
 }

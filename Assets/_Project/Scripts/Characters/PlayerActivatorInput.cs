@@ -1,23 +1,26 @@
 using UnityEngine;
 
-public class PlayerActivatorInput : MonoBehaviour, IActivatorInput
+namespace Deathrun
 {
-    private GameControls _controls;
-
-    private void Awake()
+    public class PlayerActivatorInput : MonoBehaviour, IActivatorInput
     {
-        _controls = new GameControls();
-    }
+        private GameControls _controls;
 
-    private void OnEnable()
-    {
-        _controls.Activator.Enable();
-    }
+        private void Awake()
+        {
+            _controls = new GameControls();
+        }
 
-    private void OnDisable()
-    {
-        _controls.Activator.Disable();
-    }
+        private void OnEnable()
+        {
+            _controls.Activator.Enable();
+        }
 
-    public bool ActivatePressed => _controls.Activator.ActivateTrap.WasPressedThisFrame();
+        private void OnDisable()
+        {
+            _controls.Activator.Disable();
+        }
+
+        public bool ActivatePressed => _controls.Activator.ActivateTrap.WasPressedThisFrame();
+    }
 }

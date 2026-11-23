@@ -1,49 +1,52 @@
 using UnityEngine;
 
-// A TerrainSensor mintáit egészíti ki, ezért utána kell futnia.
-public class HeadroomSensor : ISensor
+namespace Deathrun
 {
-    // a sugár ennyivel a talaj fölül indul, hogy ne magát a talajt találja el
-    private const float StartOffset = 0.05f;
-
-    public void Sense(BotSenseContext ctx, BotPerception p)
+    // A TerrainSensor mintáit egészíti ki, ezért utána kell futnia.
+    public class HeadroomSensor : ISensor
     {
-        float standHeight = ctx.Settings.StandHeight;
-        float crouchHeight = ctx.Settings.CrouchHeight;
+        // a sugár ennyivel a talaj fölül indul, hogy ne magát a talajt találja el
+        private const float StartOffset = 0.05f;
 
-        for (int i = 0; i < p.TerrainCount; i++)
+        public void Sense(BotSenseContext ctx, BotPerception p)
         {
-            if (!p.Terrain[i].HasGround) continue;
+            float standHeight = ctx.Settings.StandHeight;
+            float crouchHeight = ctx.Settings.CrouchHeight;
 
-            Vector2 origin = p.Terrain[i].Point + Vector2.up * StartOffset;
+            for (int i = 0; i < p.TerrainCount; i++)
+            {
+                if (!p.Terrain[i].HasGround) continue;
 
-            bool hit = SensorCast.Nearest(origin, Vector2.up, standHeight - StartOffset,
-                ctx.GroundAndHazardFilter, out RaycastHit2D nearest);
+                Vector2 origin = p.Terrain[i].Point + Vector2.up * StartOffset;
 
-            float freeHeight = hit ? nearest.distance + StartOffset : standHeight;
+                bool hit = SensorCast.Nearest(origin, Vector2.up, standHeight - StartOffset,
+                    ctx.GroundAndHazardFilter, out RaycastHit2D nearest);
 
-            p.Terrain[i].Headroom = ToClearance(freeHeight, standHeight, crouchHeight);
+                float freeHeight = hit ? nearest.distance + StartOffset : standHeight;
+
+                p.Terrain[i].Headroom = ToClearance(freeHeight, standHeight, crouchHeight);
+            }
         }
-    }
 
-    private static Clearance ToClearance(float freeHeight, float standHeight, float crouchHeight)
-    {
-        if (freeHeight >= standHeight) return Clearance.Standing;
-        if (freeHeight >= crouchHeight) return Clearance.Crouching;
-        return Clearance.Blocked;
-    }
-
-    // csak ott rajzol, ahol a futó állva nem fér át: sárga = guggolva átfér, piros = sehogy
-    public void DrawGizmos(BotSenseContext ctx, BotPerception p)
-    {
-        for (int i = 0; i < p.TerrainCount; i++)
+        private static Clearance ToClearance(float freeHeight, float standHeight, float crouchHeight)
         {
-            TerrainSample sample = p.Terrain[i];
-            if (sample.Headroom == Clearance.Standing) continue;
+            if (freeHeight >= standHeight) return Clearance.Standing;
+            if (freeHeight >= crouchHeight) return Clearance.Crouching;
+            return Clearance.Blocked;
+        }
 
-            Gizmos.color = sample.Headroom == Clearance.Crouching ? Color.yellow : Color.red;
-            Vector3 from = sample.Point;
-            Gizmos.DrawLine(from, from + Vector3.up * ctx.Settings.StandHeight);
+        // csak ott rajzol, ahol a futó állva nem fér át: sárga = guggolva átfér, piros = sehogy
+        public void DrawGizmos(BotSenseContext ctx, BotPerception p)
+        {
+            for (int i = 0; i < p.TerrainCount; i++)
+            {
+                TerrainSample sample = p.Terrain[i];
+                if (sample.Headroom == Clearance.Standing) continue;
+
+                Gizmos.color = sample.Headroom == Clearance.Crouching ? Color.yellow : Color.red;
+                Vector3 from = sample.Point;
+                Gizmos.DrawLine(from, from + Vector3.up * ctx.Settings.StandHeight);
+            }
         }
     }
 }

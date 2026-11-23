@@ -1,31 +1,34 @@
 using UnityEngine;
 
-public class RunnerAppearance : MonoBehaviour
+namespace Deathrun
 {
-    private SpriteRenderer[] _renderers;
-
-    // az égett test színe
-    private static readonly Color Charred = new Color(0.08f, 0.06f, 0.05f);
-
-    public Color Color { get; private set; } = Color.white;
-
-    private void Awake()
+    public class RunnerAppearance : MonoBehaviour
     {
-        _renderers = GetComponentsInChildren<SpriteRenderer>(true);
-    }
+        private SpriteRenderer[] _renderers;
 
-    public void SetColor(Color color)
-    {
-        Color = color;
-        Tint(color);
-    }
+        // az égett test színe
+        private static readonly Color Charred = new Color(0.08f, 0.06f, 0.05f);
 
-    // 0 = a saját színe, 1 = teljesen elszenesedett
-    public void Char(float amount) => Tint(Color.Lerp(Color, Charred, amount));
+        public Color Color { get; private set; } = Color.white;
 
-    private void Tint(Color color)
-    {
-        foreach (SpriteRenderer sprite in _renderers)
-            sprite.color = color;
+        private void Awake()
+        {
+            _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+        }
+
+        public void SetColor(Color color)
+        {
+            Color = color;
+            Tint(color);
+        }
+
+        // 0 = a saját színe, 1 = teljesen elszenesedett
+        public void Char(float amount) => Tint(Color.Lerp(Color, Charred, amount));
+
+        private void Tint(Color color)
+        {
+            foreach (SpriteRenderer sprite in _renderers)
+                sprite.color = color;
+        }
     }
 }

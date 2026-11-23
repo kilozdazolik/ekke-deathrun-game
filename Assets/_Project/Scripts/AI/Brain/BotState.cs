@@ -1,12 +1,15 @@
-public enum BotState
+namespace Deathrun
 {
-    Run,
-    Jump,
-    Slide,
-    Wait,
-    WallHold,
-    Stuck,
-    Maneuver,
-    Dead,
-    Finished
+    public enum BotState
+    {
+        Run,
+        Jump,
+        Slide,
+        Wait,
+        WallHold,
+        Stuck,
+        Maneuver,
+        Dead,
+        Finished
+    }
 }
