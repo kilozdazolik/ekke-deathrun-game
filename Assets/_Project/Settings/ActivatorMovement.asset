@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fa1e75c992ac48879c07de06a557a9e, type: 3}
   m_Name: ActivatorMovement
   m_EditorClassIdentifier: Assembly-CSharp::MovementSettings
-  <MoveSpeed>k__BackingField: 9
+  <MoveSpeed>k__BackingField: 10
   <CrouchSpeed>k__BackingField: 3
   <JumpForce>k__BackingField: 5
   <MaxAirJumps>k__BackingField: 1

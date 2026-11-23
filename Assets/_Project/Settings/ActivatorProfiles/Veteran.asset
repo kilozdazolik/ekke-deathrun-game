@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e64848ee7c44149b5a9bd23fc2156924, type: 3}
   m_Name: Veteran
   m_EditorClassIdentifier: Assembly-CSharp::ActivatorProfile
-  <WalkSpeed>k__BackingField: 9
+  <WalkSpeed>k__BackingField: 10
   <ReactionTime>k__BackingField: {x: 0.15, y: 0.25}
   <TimingError>k__BackingField: 0.07
   <Anticipation>k__BackingField: 0.9
