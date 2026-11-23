@@ -2317,6 +2317,6 @@ MonoBehaviour:
   decalSprite: {fileID: 0}
   decalColor: {r: 0.45, g: 0, b: 0, a: 0.9}
   decalSize: {x: 0.08, y: 0.22}
-  decalChance: 0.4
+  decalChance: 0.5
   maxDecals: 300
   decalSortingOrder: 1

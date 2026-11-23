@@ -195,6 +195,8 @@ namespace Deathrun
                 if (body != null) body.Respawn();
             }
 
+            if (BloodSplatter.Active != null) BloodSplatter.Active.ClearDrops();
+
             if (BotDirects)
                 activatorBot.BeginRound(_runners, matchSeed + Round, Round == 1);
 

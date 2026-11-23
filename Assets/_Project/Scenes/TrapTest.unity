@@ -5821,6 +5821,10 @@ PrefabInstance:
       propertyPath: m_ConnectedAnchor.y
       value: 0.3800001
       objectReference: {fileID: 0}
+    - target: {fileID: 8122681605120358937, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
+      propertyPath: settings
+      value: 
+      objectReference: {fileID: 11400000, guid: 10b2022fdcd264c37bbbc8e40d09ebe3, type: 2}
     - target: {fileID: 8289117177338981680, guid: f57d543f095ec034e8588f2695f6903f, type: 3}
       propertyPath: m_Name
       value: Activator

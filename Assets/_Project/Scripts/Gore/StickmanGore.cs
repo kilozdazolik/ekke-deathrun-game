@@ -24,9 +24,9 @@ namespace Deathrun
         private const int MaxPins = 2;
 
         // vér 1-es Blood szabálynál; a szabály ezt szorozza
-        private const int DeathDrops = 30;
-        private const int DetachDrops = 12;
-        private const float BleedRate = 40f;
+        private const int DeathDrops = 42;
+        private const int DetachDrops = 17;
+        private const float BleedRate = 55f;
         private const float BleedSeconds = 1.5f;
         // ennyi idő alatt szenesedik el a test
         private const float CharSeconds = 0.6f;

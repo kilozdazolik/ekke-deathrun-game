@@ -88,10 +88,17 @@ namespace Deathrun
             });
         }
 
-        public void Clear()
+        // új kör: a levegőben lévő cseppek és a még vérző csonkok eltűnnek, a foltok maradnak
+        public void ClearDrops()
         {
             _bleeders.Clear();
             _particles.Clear();
+        }
+
+        // új meccs: a foltok is
+        public void Clear()
+        {
+            ClearDrops();
             foreach (SpriteRenderer decal in _decals)
                 decal.enabled = false;
             _nextDecal = 0;
