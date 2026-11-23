@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad71ece6aebe04c6fb5833a6d7401d2a, type: 3}
+  m_Name: GoreRules
+  m_EditorClassIdentifier: Assembly-CSharp::GoreRules
+  rules:
+  - Cause: 0
+    Arms: {x: 1, y: 2}
+    Legs: {x: 1, y: 1}
+    HeadChance: 0
+    LowerOnlyChance: 0.3
+    Force: 4
+    Impale: 0
+  - Cause: 1
+    Arms: {x: 2, y: 2}
+    Legs: {x: 1, y: 2}
+    HeadChance: 0.5
+    LowerOnlyChance: 0.2
+    Force: 6
+    Impale: 0
+  - Cause: 2
+    Arms: {x: 0, y: 0}
+    Legs: {x: 0, y: 0}
+    HeadChance: 0
+    LowerOnlyChance: 0
+    Force: 0
+    Impale: 1
+  - Cause: 3
+    Arms: {x: 0, y: 0}
+    Legs: {x: 0, y: 0}
+    HeadChance: 0
+    LowerOnlyChance: 0
+    Force: 0
+    Impale: 0
+  - Cause: 4
+    Arms: {x: 0, y: 0}
+    Legs: {x: 0, y: 0}
+    HeadChance: 0
+    LowerOnlyChance: 0
+    Force: 0
+    Impale: 0

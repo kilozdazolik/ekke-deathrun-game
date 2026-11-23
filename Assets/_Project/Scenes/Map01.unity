@@ -1782,6 +1782,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2324a9d950075fe49b2d39b97a0592af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillZone
+  cause: 2
 --- !u!60 &330089618
 PolygonCollider2D:
   m_ObjectHideFlags: 0
@@ -3887,6 +3888,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2324a9d950075fe49b2d39b97a0592af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillZone
+  cause: 4
 --- !u!61 &1441102060
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4866,6 +4868,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2324a9d950075fe49b2d39b97a0592af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillZone
+  cause: 3
 --- !u!61 &2041127100
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -5033,6 +5036,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2324a9d950075fe49b2d39b97a0592af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillZone
+  cause: 1
 --- !u!61 &2079650993
 BoxCollider2D:
   m_ObjectHideFlags: 0

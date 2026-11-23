@@ -1171,6 +1171,7 @@ GameObject:
   - component: {fileID: 5091518316805030900}
   - component: {fileID: 4833726528208222511}
   - component: {fileID: 5491976890421821747}
+  - component: {fileID: 4759622787865534015}
   m_Layer: 9
   m_Name: Stickman
   m_TagString: Untagged
@@ -1268,6 +1269,19 @@ MonoBehaviour:
   stickmanAnimator: {fileID: 4833726528208222511}
   torsoBody: {fileID: 4615331649532589625}
   deathKick: 3
+--- !u!114 &4759622787865534015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6135407464657893105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e3b2bc5304fc4d1bbb43a0eb43c8e09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StickmanGore
+  rules: {fileID: 11400000, guid: dc28f20ca5397489c8f91dd75eb06815, type: 2}
 --- !u!1 &6182806352377787353
 GameObject:
   m_ObjectHideFlags: 0

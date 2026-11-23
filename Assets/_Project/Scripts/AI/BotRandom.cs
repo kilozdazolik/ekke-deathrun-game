@@ -19,5 +19,8 @@ public class BotRandom
 
     public float Range(float min, float max) => min + (max - min) * Value;
 
+    // a felső határ is benne van
+    public int RangeInclusive(int min, int max) => _random.Next(min, max + 1);
+
     public bool Chance(float probability) => Value < probability;
 }
