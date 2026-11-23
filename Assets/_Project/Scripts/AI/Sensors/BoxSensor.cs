@@ -37,6 +37,7 @@ namespace Deathrun
         private static void CollectBoxes(BotSenseContext ctx, BotPerception p)
         {
             int count = 0;
+            Trap lastSwept = null;
 
             for (int i = 0; i < ctx.TrapColliders.Length && count < BotPerception.MaxDynamicBoxes; i++)
             {
@@ -44,18 +45,23 @@ namespace Deathrun
                 // a csapóajtó elsütéskor kikapcsolja a padló colliderét: onnantól nincs ott semmi
                 if (c == null || !c.enabled || !c.gameObject.activeInHierarchy) continue;
 
-                Bounds b = c.bounds;
+                Trap owner = ctx.TrapColliderOwners[i];
+                bool deadly = ctx.IsHazard(c);
+                // élesben a söprő csapda teljes útja veszélyes, nem csak ahol most jár; csapdánként egyszer
+                bool swept = deadly && owner.Sweeps && owner.IsDangerous;
+                if (swept && owner == lastSwept) continue;
+
+                Bounds b = swept ? owner.DangerBounds : c.bounds;
                 Rect rect = new Rect(b.min, b.size);
                 if (!rect.Overlaps(p.View)) continue;
-
-                bool deadly = ctx.IsHazard(c);
                 if (!deadly && c.isTrigger) continue;
+                if (swept) lastSwept = owner;
 
                 p.Boxes[count++] = new DynamicBox
                 {
                     Rect = rect,
                     Kind = deadly ? BoxKind.Deadly : BoxKind.Solid,
-                    IsActive = deadly && ctx.TrapColliderOwners[i].IsDangerous
+                    IsActive = deadly && owner.IsDangerous
                 };
             }
 

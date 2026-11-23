@@ -11,32 +11,40 @@ namespace Deathrun
         [SerializeField] private float stayTime = 1f;
         [SerializeField] private float lowerTime = 0.5f;
         [SerializeField] private Vector2 direction = Vector2.up;
+        // nyugalomban nem öl (például a sín végén parkoló, álló fűrész)
+        [SerializeField] private bool harmlessAtRest;
 
         private Vector3 _hiddenPos;
         private bool _striking;
 
         private Vector3 ShownPos => _hiddenPos + (Vector3)direction.normalized * distance;
         private float StrikeDuration => riseTime + stayTime + lowerTime;
-        private float Elapsed => Time.time - ActivationTime;
 
         public override bool IsDangerous => Elapsed < StrikeDuration;
         public override float TimeUntilSafe => Mathf.Max(0f, StrikeDuration - Elapsed);
-        public override float StrikeDelay => riseTime;
+        public override bool Sweeps => Mathf.Abs(direction.x) > Mathf.Abs(direction.y);
+        // vízszintesen a sín közepén (a StrikeX-nél) ér oda, függőlegesen a teljes kitolásnál
+        public override float StrikeDelay => Sweeps ? riseTime * 0.5f : riseTime;
 
         private void Awake()
         {
             _hiddenPos = movingPart.localPosition;
+            // a letiltott collider befoglaló doboza üres, ezért előtte számoljuk ki
+            _ = DangerBounds;
+            if (harmlessAtRest) SetCollidersEnabled(movingPart, false);
         }
 
         protected override void OnActivate()
         {
             _striking = true;
+            if (harmlessAtRest) SetCollidersEnabled(movingPart, true);
         }
 
         protected override void OnReset()
         {
             _striking = false;
             movingPart.localPosition = _hiddenPos;
+            if (harmlessAtRest) SetCollidersEnabled(movingPart, false);
         }
 
         private void Update()
@@ -45,6 +53,22 @@ namespace Deathrun
 
             movingPart.localPosition = PositionAt(Elapsed);
             _striking = IsDangerous;
+            if (!_striking && harmlessAtRest) SetCollidersEnabled(movingPart, false);
+        }
+
+        // a mozgó rész végig a nyugalmi és a kitolt helye között: a mostani helyéből visszaszámolva
+        protected override Bounds ComputeDangerBounds()
+        {
+            Transform parent = movingPart.parent;
+            Vector3 hidden = parent.TransformPoint(_hiddenPos);
+            Vector3 shown = parent.TransformPoint(ShownPos);
+
+            Bounds bounds = ColliderBounds(movingPart);
+            bounds.center += hidden - movingPart.position;
+            Bounds end = bounds;
+            end.center += shown - hidden;
+            bounds.Encapsulate(end);
+            return bounds;
         }
 
         // A hely csak az indítás óta eltelt időtől függ, nem attól, hány képkocka futott le közben.

@@ -30,16 +30,34 @@ namespace Deathrun
 
             for (int i = 0; i < count; i++)
             {
-                Bounds bounds = _results[i].bounds;
-                float distance = facing > 0 ? bounds.min.x - feet.x : feet.x - bounds.max.x;
-                if (distance >= nearest) continue;
-
-                HazardInfo info = Describe(bounds, _results[i].GetComponentInParent<Trap>());
-                if (IsHarmlessForever(info)) continue;
-
-                nearest = distance;
-                p.Hazard = info;
+                Trap trap = _results[i].GetComponentInParent<Trap>();
+                Consider(IsSweeping(trap) ? trap.DangerBounds : _results[i].bounds, trap, feet, facing, p, ref nearest);
             }
+
+            // az élesben söprő csapda útja akkor is veszély, ha maga a penge vagy fűrész épp nincs a bot előtt
+            Rect window = new Rect(center - size * 0.5f, size);
+            foreach (Trap trap in ctx.Traps)
+            {
+                if (!IsSweeping(trap)) continue;
+
+                Bounds danger = trap.DangerBounds;
+                if (window.Overlaps(new Rect(danger.min, danger.size)))
+                    Consider(danger, trap, feet, facing, p, ref nearest);
+            }
+        }
+
+        private static bool IsSweeping(Trap trap) => trap != null && trap.Sweeps && trap.IsDangerous;
+
+        private static void Consider(Bounds bounds, Trap trap, Vector2 feet, int facing, BotPerception p, ref float nearest)
+        {
+            float distance = facing > 0 ? bounds.min.x - feet.x : feet.x - bounds.max.x;
+            if (distance >= nearest) return;
+
+            HazardInfo info = Describe(bounds, trap);
+            if (IsHarmlessForever(info)) return;
+
+            nearest = distance;
+            p.Hazard = info;
         }
 
         // csapdához nem tartozó veszély (láva, FallZone) mindig aktív

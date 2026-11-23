@@ -79,6 +79,7 @@ namespace Deathrun
             // az égés nem gore, kikapcsolt gore mellett is látszik
             _char = rule.Char;
             _charStart = Time.time;
+            if (rule.Knockback > 0f && source != null) Knock(source, rule.Knockback);
             if (!GoreSettings.Enabled) return;
 
             _blood = rule.Blood;
@@ -179,6 +180,12 @@ namespace Deathrun
         {
             if (BloodSplatter.Active != null && _blood > 0f)
                 BloodSplatter.Active.Spray(position, direction, Drops(full));
+        }
+
+        private void Knock(Collider2D source, float impulse)
+        {
+            float side = Mathf.Sign(_torso.position.x - source.bounds.center.x);
+            _torso.AddForce(new Vector2(side, 0.3f) * impulse, ForceMode2D.Impulse);
         }
 
         // a törzstől kifelé és kicsit felfelé, véletlen erősséggel

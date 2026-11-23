@@ -122,7 +122,7 @@ namespace Deathrun
     public class BotPerception
     {
         public const int MaxTerrainSamples = 32;
-        public const int MaxDynamicBoxes = 16;
+        public const int MaxDynamicBoxes = 32;
 
         public float Time;
         // hamis, ha a bot halott vagy célba ért

@@ -24,6 +24,8 @@ namespace Deathrun
             [Range(0f, 1f)] public float Blood;
             // mennyire szenesedik el a test (láva): 0 = semennyire, 1 = teljesen fekete
             [Range(0f, 1f)] public float Char;
+        // a test lökése a halál okától elfelé (például a nyíl hátravágja)
+        public float Knockback;
         }
 
         private static GoreRules _default;
@@ -34,7 +36,9 @@ namespace Deathrun
             new Rule { Cause = DeathCause.Crush, Arms = new Vector2Int(2, 2), Legs = new Vector2Int(1, 2), HeadChance = 0.5f, LowerOnlyChance = 0.2f, Force = 6f, Blood = 1f },
             new Rule { Cause = DeathCause.Spikes, Impale = true, Blood = 0.4f },
             new Rule { Cause = DeathCause.Burn, Char = 1f },
-            new Rule { Cause = DeathCause.Fall }
+            new Rule { Cause = DeathCause.Fall },
+            new Rule { Cause = DeathCause.Slice, Arms = new Vector2Int(1, 2), Legs = new Vector2Int(1, 2), HeadChance = 0.35f, LowerOnlyChance = 0.4f, Force = 5f, Blood = 1f },
+            new Rule { Cause = DeathCause.Pierce, Arms = new Vector2Int(0, 1), Blood = 0.5f, Force = 3f, Knockback = 6f }
         };
 
         public static GoreRules Default

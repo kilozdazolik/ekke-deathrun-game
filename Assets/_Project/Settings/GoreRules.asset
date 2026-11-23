@@ -22,6 +22,7 @@ MonoBehaviour:
     Impale: 0
     Blood: 0.6
     Char: 0
+    Knockback: 0
   - Cause: 1
     Arms: {x: 2, y: 2}
     Legs: {x: 1, y: 2}
@@ -31,6 +32,7 @@ MonoBehaviour:
     Impale: 0
     Blood: 1
     Char: 0
+    Knockback: 0
   - Cause: 2
     Arms: {x: 0, y: 0}
     Legs: {x: 0, y: 0}
@@ -40,6 +42,7 @@ MonoBehaviour:
     Impale: 1
     Blood: 0.4
     Char: 0
+    Knockback: 0
   - Cause: 3
     Arms: {x: 0, y: 0}
     Legs: {x: 0, y: 0}
@@ -49,6 +52,7 @@ MonoBehaviour:
     Impale: 0
     Blood: 0
     Char: 1
+    Knockback: 0
   - Cause: 4
     Arms: {x: 0, y: 0}
     Legs: {x: 0, y: 0}
@@ -58,3 +62,24 @@ MonoBehaviour:
     Impale: 0
     Blood: 0
     Char: 0
+    Knockback: 0
+  - Cause: 5
+    Arms: {x: 1, y: 2}
+    Legs: {x: 1, y: 2}
+    HeadChance: 0.35
+    LowerOnlyChance: 0.4
+    Force: 5
+    Impale: 0
+    Blood: 1
+    Char: 0
+    Knockback: 0
+  - Cause: 6
+    Arms: {x: 0, y: 1}
+    Legs: {x: 0, y: 0}
+    HeadChance: 0
+    LowerOnlyChance: 0
+    Force: 3
+    Impale: 0
+    Blood: 0.5
+    Char: 0
+    Knockback: 6

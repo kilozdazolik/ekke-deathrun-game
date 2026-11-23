@@ -23,31 +23,41 @@ namespace Deathrun
 
         // A csapda mozgása csak ettől az egy időponttól függ, így később elég ezt átküldeni a hálózaton.
         public float ActivationTime { get; private set; } = float.NegativeInfinity;
+        protected float Elapsed => Time.time - ActivationTime;
 
         public virtual bool IsDangerous => false;
         public virtual float TimeUntilSafe => 0f;
         // az elsütéstől ennyi idő, amíg a csapda odaér, ahol megöl
         public virtual float StrikeDelay => 0f;
 
-        // A csapda collidereinek tartománya x-ben: a pivot lehet a csapda szélén is.
-        // A csapdák csak függőlegesen mozognak, így elég egyszer kiszámolni.
-        public float StrikeX => StrikeBounds.center.x;
-        public float StrikeXMin => StrikeBounds.min.x;
-        public float StrikeXMax => StrikeBounds.max.x;
+        // Igaz, ha a csapda elsütés után végigsöpör egy területen (fűrész, inga, nyíl, penge):
+        // élesben a botok a teljes DangerBounds-ot kerülik, nem csak a pillanatnyi collidert.
+        public virtual bool Sweeps => false;
 
-        private Bounds StrikeBounds
+        // A terület, ahol a csapda ölhet; a pivot lehet a csapda szélén is.
+        // Nem változik, így elég egyszer kiszámolni.
+        public Bounds DangerBounds
         {
             get
             {
-                if (_strikeBounds == null) _strikeBounds = ColliderBounds();
+                if (_strikeBounds == null) _strikeBounds = ComputeDangerBounds();
                 return _strikeBounds.Value;
             }
         }
 
-        private Bounds ColliderBounds()
+        public float StrikeX => DangerBounds.center.x;
+        public float StrikeXMin => DangerBounds.min.x;
+        public float StrikeXMax => DangerBounds.max.x;
+
+        // alapból a colliderek befoglaló doboza a mostani helyükön
+        protected virtual Bounds ComputeDangerBounds() => ColliderBounds();
+
+        protected Bounds ColliderBounds() => ColliderBounds(transform);
+
+        protected static Bounds ColliderBounds(Transform root)
         {
-            Collider2D[] colliders = GetComponentsInChildren<Collider2D>(true);
-            if (colliders.Length == 0) return new Bounds(transform.position, Vector3.zero);
+            Collider2D[] colliders = root.GetComponentsInChildren<Collider2D>(true);
+            if (colliders.Length == 0) return new Bounds(root.position, Vector3.zero);
 
             Bounds bounds = colliders[0].bounds;
             for (int i = 1; i < colliders.Length; i++)
@@ -87,6 +97,12 @@ namespace Deathrun
         }
 
         protected virtual void OnReset() { }
+
+        protected static void SetCollidersEnabled(Transform root, bool on)
+        {
+            foreach (Collider2D c in root.GetComponentsInChildren<Collider2D>(true))
+                c.enabled = on;
+        }
 
         private void OnDrawGizmos()
         {
