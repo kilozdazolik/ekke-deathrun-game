@@ -150,7 +150,13 @@ namespace Deathrun
             Role = role;
 
             if (playerRunner != null) playerRunner.gameObject.SetActive(role == PlayerRole.Runner);
-            if (playerActivator != null) playerActivator.gameObject.SetActive(role == PlayerRole.Activator);
+            // az activator karakter mindkét szerepnél pályán van: vagy a játékos, vagy az ActivatorBot irányítja
+            if (playerActivator != null)
+            {
+                playerActivator.gameObject.SetActive(role == PlayerRole.Activator || activatorBot != null);
+                if (activatorBot != null && role == PlayerRole.Runner) activatorBot.TakeControl(playerActivator);
+                else if (activatorBot != null) activatorBot.ReleaseControl(playerActivator);
+            }
 
             Transform followed = role == PlayerRole.Runner
                 ? playerRunner != null ? playerRunner.transform : null
@@ -183,8 +189,14 @@ namespace Deathrun
             foreach (RunnerHealth runner in _runners)
                 runner.Respawn();
 
+            foreach (TrapActivator activator in _activators)
+            {
+                RunnerHealth body = activator.GetComponent<RunnerHealth>();
+                if (body != null) body.Respawn();
+            }
+
             if (BotDirects)
-                activatorBot.BeginRound(_runners, matchSeed + Round);
+                activatorBot.BeginRound(_runners, matchSeed + Round, Round == 1);
 
             SetFrozen(true);
             Enter(RoundState.Countdown, countdownSeconds);

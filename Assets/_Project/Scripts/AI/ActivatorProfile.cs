@@ -8,7 +8,8 @@ namespace Deathrun
     {
         private static ActivatorProfile _default;
 
-        [field: SerializeField] public float WalkSpeed { get; private set; } = 5f;
+        // legfeljebb ilyen gyorsan fut a folyosón (a futók sebességénél nem gyorsabban)
+        [field: SerializeField] public float WalkSpeed { get; private set; } = 6.5f;
         // a döntéstől a gombnyomásig; elsütésenként sorsolt érték a két határ között
         [field: SerializeField] public Vector2 ReactionTime { get; private set; } = new Vector2(0.2f, 0.35f);
         // a gombnyomás legfeljebb ennyi másodperccel korábban vagy később történik az elképzeltnél
@@ -18,6 +19,10 @@ namespace Deathrun
         [field: SerializeField, Range(0f, 1f)] public float Anticipation { get; private set; } = 0.6f;
         // ekkora eséllyel nem az első futóra süti el, hanem kivárja a mögötte közel jövőket
         [field: SerializeField, Range(0f, 1f)] public float Patience { get; private set; } = 0.3f;
+        // csapdánként ennyit javít a következő elsütésen abból, amennyit korán vagy későn sütött
+        [field: SerializeField, Range(0f, 1f)] public float Learning { get; private set; } = 0.5f;
+        // ekkora eséllyel lép el a gombtól, mintha továbbmenne, aztán visszajön és elsüti
+        [field: SerializeField, Range(0f, 1f)] public float Bluff { get; private set; } = 0.25f;
 
         public static ActivatorProfile Default
         {

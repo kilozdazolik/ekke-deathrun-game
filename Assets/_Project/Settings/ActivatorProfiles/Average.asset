@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e64848ee7c44149b5a9bd23fc2156924, type: 3}
   m_Name: Average
   m_EditorClassIdentifier: Assembly-CSharp::ActivatorProfile
-  <WalkSpeed>k__BackingField: 5
+  <WalkSpeed>k__BackingField: 6.5
   <ReactionTime>k__BackingField: {x: 0.2, y: 0.35}
   <TimingError>k__BackingField: 0.15
   <Anticipation>k__BackingField: 0.6
   <Patience>k__BackingField: 0.3
+  <Learning>k__BackingField: 0.5
+  <Bluff>k__BackingField: 0.25

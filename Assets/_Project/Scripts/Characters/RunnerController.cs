@@ -66,6 +66,9 @@ namespace Deathrun
             };
         }
 
+        // az activator karaktert a játékos vagy az ActivatorBot irányítja
+        public void SetInput(IRunnerInput input) => _input = input;
+
         private void Update()
         {
             if (_input.JumpPressed)

@@ -4266,6 +4266,7 @@ MonoBehaviour:
   stayTime: 1
   lowerTime: 0.5
   direction: {x: 0, y: 1}
+  harmlessAtRest: 0
 --- !u!1 &1468764272
 GameObject:
   m_ObjectHideFlags: 0
@@ -4476,6 +4477,7 @@ MonoBehaviour:
   stayTime: 0.6
   lowerTime: 1.2
   direction: {x: 0, y: -1}
+  harmlessAtRest: 0
 --- !u!4 &1557249900
 Transform:
   m_ObjectHideFlags: 0
@@ -5302,7 +5304,7 @@ Transform:
   m_GameObject: {fileID: 2041127098}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.89, y: -3.83, z: 1}
+  m_LocalPosition: {x: 11.89, y: -3.5, z: 1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
