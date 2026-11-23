@@ -1657,6 +1657,63 @@ Transform:
   - {fileID: 52512710}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &115738654
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6766628635004508148, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_Name
+      value: Dust
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6913093869480561665, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5a990109b587d4e6a9b2f0e991217719, type: 3}
 --- !u!1 &227399618
 GameObject:
   m_ObjectHideFlags: 0
@@ -4267,6 +4324,7 @@ MonoBehaviour:
   lowerTime: 0.5
   direction: {x: 0, y: 1}
   harmlessAtRest: 0
+  impactShake: 0.08
 --- !u!1 &1468764272
 GameObject:
   m_ObjectHideFlags: 0
@@ -4478,6 +4536,7 @@ MonoBehaviour:
   lowerTime: 1.2
   direction: {x: 0, y: -1}
   harmlessAtRest: 0
+  impactShake: 0.25
 --- !u!4 &1557249900
 Transform:
   m_ObjectHideFlags: 0
@@ -4662,6 +4721,11 @@ GameObject:
   - component: {fileID: 1862219397}
   - component: {fileID: 1862219396}
   - component: {fileID: 1862219395}
+  - component: {fileID: 1862219402}
+  - component: {fileID: 1862219401}
+  - component: {fileID: 1862219400}
+  - component: {fileID: 1862219399}
+  - component: {fileID: 1862219403}
   m_Layer: 0
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -4758,6 +4822,141 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1862219399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862219394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54d7538f804ef48269216dd71c4d2ecd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deathrun.HitStop
+--- !u!114 &1862219400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862219394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74c8e83aedb01426b8b3f824d6ab37c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deathrun.CameraShake
+  duration: 0.25
+  reach: 20
+--- !u!114 &1862219401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862219394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 2
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
+--- !u!114 &1862219402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862219394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00b2d199b96b516448144ab30fb26aed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseListener
+  ApplyAfter: 2
+  ChannelMask: 1
+  Gain: 1
+  Use2DDistance: 1
+  UseCameraSpace: 1
+  SignalCombinationMode: 0
+  ReactionSettings:
+    m_SecondaryNoise: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    Duration: 1
+    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &1862219403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862219394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a17bb31d82da4d289095330f323e819, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deathrun.DeathFeedback
+  ownDeathHitStop: 0.12
+  feels:
+  - Cause: 1
+    Shake: 0.35
+    HitStop: 0.06
+  - Cause: 5
+    Shake: 0.25
+    HitStop: 0.05
+  - Cause: 2
+    Shake: 0.2
+    HitStop: 0
+  - Cause: 6
+    Shake: 0.15
+    HitStop: 0
+  - Cause: 0
+    Shake: 0.15
+    HitStop: 0
+  - Cause: 3
+    Shake: 0.1
+    HitStop: 0
 --- !u!1 &1874405436
 GameObject:
   m_ObjectHideFlags: 0
@@ -5672,3 +5871,4 @@ SceneRoots:
   - {fileID: 227399621}
   - {fileID: 990632725}
   - {fileID: 1686401058}
+  - {fileID: 115738654}

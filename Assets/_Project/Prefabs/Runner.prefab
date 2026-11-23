@@ -2137,6 +2137,7 @@ GameObject:
   - component: {fileID: 8122681605120358937}
   - component: {fileID: 2123528668137775709}
   - component: {fileID: -4381152434715796826}
+  - component: {fileID: 243509295120073063}
   m_Layer: 9
   m_Name: Runner
   m_TagString: Untagged
@@ -2287,6 +2288,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3a645710ed6c4f66adcf72dbd512903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunnerAppearance
+--- !u!114 &243509295120073063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289117177338981680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe4371ca076cc4cdab489de75bfdc3f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Deathrun.RunnerDust
+  feet: {fileID: 2814228230013083563}
+  landSpeed: 4
+  slideRate: 25
 --- !u!1 &8401036554253885262
 GameObject:
   m_ObjectHideFlags: 0

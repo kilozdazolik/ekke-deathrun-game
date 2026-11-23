@@ -138,7 +138,9 @@ Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkü
 | 7 | `git status` / távoli ág | ✅ a `project-setup` naprakész; helyben csak a Unity-verziófrissítés változásai vannak |
 | 8 | Fordítás | ✅ nincs hiba, csak CS0618 warning a `TrapActivator`-ban |
 
-**8 GB RAM tippek:** egyszerre csak a Unity és a VS Code fusson; a Unity-ben az Enter Play Mode Options (domain reload kikapcsolása) gyorsíthatja a Play módot, de akkor a statikus mezőket kézzel kell nullázni – ezt csak a felhasználóval egyeztetve kapcsold be.
+**8 GB RAM tippek:** egyszerre csak a Unity és a VS Code fusson.
+
+**Domain reload ki van kapcsolva** (Enter Play Mode Options, `ProjectSettings/EditorSettings.asset`): a statikus mezők és események az előző Play-futásból megmaradnak, ezért minden statikus állapotot `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` metódusban nullázz (lásd `PlanningBudget`, `RunnerHealth.AnyDied`).
 
 ## 8. Unity CLI – az Editor vezérlése (Mac, 2026. nov. 18.)
 

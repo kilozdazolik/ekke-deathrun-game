@@ -13,6 +13,8 @@ namespace Deathrun
         [SerializeField] private Vector2 direction = Vector2.up;
         // nyugalomban nem öl (például a sín végén parkoló, álló fűrész)
         [SerializeField] private bool harmlessAtRest;
+        // képernyőrázás, amikor a mozgó rész a végállásba csapódik (például a prés)
+        [SerializeField] private float impactShake;
 
         private Vector3 _hiddenPos;
         private bool _striking;
@@ -51,7 +53,9 @@ namespace Deathrun
         {
             if (!_striking) return;
 
+            bool wasRising = Elapsed - Time.deltaTime < riseTime;
             movingPart.localPosition = PositionAt(Elapsed);
+            if (wasRising && Elapsed >= riseTime) CameraShake.At(movingPart.position, impactShake);
             _striking = IsDangerous;
             if (!_striking && harmlessAtRest) SetCollidersEnabled(movingPart, false);
         }

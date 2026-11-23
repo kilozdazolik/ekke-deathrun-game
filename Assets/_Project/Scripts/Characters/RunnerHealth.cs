@@ -6,6 +6,12 @@ namespace Deathrun
     {
         public event System.Action<RunnerHealth> Died;
         public event System.Action<RunnerHealth> Respawned;
+        // bármelyik futó halála (képernyőrázás, hit-stop); a játék logikája a példány eseményét használja
+        public static event System.Action<RunnerHealth> AnyDied;
+
+        // a projektben a Play mód nem tölti újra a domaint, így az előző futás feliratkozói itt maradnának
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => AnyDied = null;
         public bool IsAlive { get; private set; } = true;
         public DeathCause LastCause { get; private set; }
 
@@ -42,6 +48,7 @@ namespace Deathrun
             ragdoll.Activate(deathVelocity);
             if (_gore != null) _gore.Apply(cause, source, DeathSeed());
             Died?.Invoke(this);
+            AnyDied?.Invoke(this);
         }
 
         // a halál helyéből és sorszámából: minden gépen ugyanaz, így később a hálózaton sem kell átküldeni
