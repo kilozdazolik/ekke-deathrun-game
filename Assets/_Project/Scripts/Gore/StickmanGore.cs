@@ -26,6 +26,8 @@ public class StickmanGore : MonoBehaviour
     private const int DetachDrops = 12;
     private const float BleedRate = 40f;
     private const float BleedSeconds = 1.5f;
+    // ennyi idő alatt szenesedik el a test
+    private const float CharSeconds = 0.6f;
 
     private StickmanRagdoll _ragdoll;
     private Rigidbody2D _torso;
@@ -40,10 +42,14 @@ public class StickmanGore : MonoBehaviour
     private float _impaleUntil;
     private float _spikeY;
     private float _blood;
+    private RunnerAppearance _appearance;
+    private float _char;
+    private float _charStart;
 
     private void Awake()
     {
         _ragdoll = GetComponent<StickmanRagdoll>();
+        _appearance = GetComponentInParent<RunnerAppearance>();
         if (rules == null) rules = GoreRules.Default;
 
         Transform torso = transform.Find("Facing/Torso");
@@ -67,6 +73,12 @@ public class StickmanGore : MonoBehaviour
     {
         if (!rules.TryGet(cause, out GoreRules.Rule rule)) return;
         _random.Reseed(seed);
+
+        // az égés nem gore, kikapcsolt gore mellett is látszik
+        _char = rule.Char;
+        _charStart = Time.time;
+        if (!GoreSettings.Enabled) return;
+
         _blood = rule.Blood;
         Spray(_torso.position, Vector2.up, DeathDrops);
 
@@ -83,6 +95,8 @@ public class StickmanGore : MonoBehaviour
     {
         _pinned.Clear();
         _spike = null;
+        _char = 0f;
+        if (_appearance != null) _appearance.Char(0f);
     }
 
     private void FixedUpdate()
@@ -104,6 +118,13 @@ public class StickmanGore : MonoBehaviour
 
     private void Update()
     {
+        if (_char > 0f && _appearance != null)
+        {
+            float progress = Mathf.Clamp01((Time.time - _charStart) / CharSeconds);
+            _appearance.Char(_char * progress);
+            if (progress >= 1f) _char = 0f;
+        }
+
         if (_spike == null) return;
 
         // a halál pillanatában a tüske még emelkedhet, ezért a legmagasabb állásához mérjük

@@ -20,6 +20,8 @@ public class GoreRules : ScriptableObject
         public bool Impale;
         // a vér mennyisége: 0 = nincs, 1 = a legtöbb
         [Range(0f, 1f)] public float Blood;
+        // mennyire szenesedik el a test (láva): 0 = semennyire, 1 = teljesen fekete
+        [Range(0f, 1f)] public float Char;
     }
 
     private static GoreRules _default;
@@ -29,7 +31,7 @@ public class GoreRules : ScriptableObject
         new Rule { Cause = DeathCause.Generic, Arms = new Vector2Int(1, 2), Legs = new Vector2Int(1, 1), LowerOnlyChance = 0.3f, Force = 4f, Blood = 0.6f },
         new Rule { Cause = DeathCause.Crush, Arms = new Vector2Int(2, 2), Legs = new Vector2Int(1, 2), HeadChance = 0.5f, LowerOnlyChance = 0.2f, Force = 6f, Blood = 1f },
         new Rule { Cause = DeathCause.Spikes, Impale = true, Blood = 0.4f },
-        new Rule { Cause = DeathCause.Burn },
+        new Rule { Cause = DeathCause.Burn, Char = 1f },
         new Rule { Cause = DeathCause.Fall }
     };
 

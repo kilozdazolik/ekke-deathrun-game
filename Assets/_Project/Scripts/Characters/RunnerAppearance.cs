@@ -4,6 +4,9 @@ public class RunnerAppearance : MonoBehaviour
 {
     private SpriteRenderer[] _renderers;
 
+    // az égett test színe
+    private static readonly Color Charred = new Color(0.08f, 0.06f, 0.05f);
+
     public Color Color { get; private set; } = Color.white;
 
     private void Awake()
@@ -14,6 +17,14 @@ public class RunnerAppearance : MonoBehaviour
     public void SetColor(Color color)
     {
         Color = color;
+        Tint(color);
+    }
+
+    // 0 = a saját színe, 1 = teljesen elszenesedett
+    public void Char(float amount) => Tint(Color.Lerp(Color, Charred, amount));
+
+    private void Tint(Color color)
+    {
         foreach (SpriteRenderer sprite in _renderers)
             sprite.color = color;
     }

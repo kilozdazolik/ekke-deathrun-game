@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,6 +9,8 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private Button runnerButton;
     [SerializeField] private Button activatorButton;
+    [SerializeField] private Button goreButton;
+    [SerializeField] private TMP_Text goreLabel;
     [SerializeField] private Button quitButton;
 
     private GameManager _game;
@@ -23,6 +26,8 @@ public class MainMenu : MonoBehaviour
     {
         runnerButton.onClick.AddListener(PlayAsRunner);
         activatorButton.onClick.AddListener(PlayAsActivator);
+        goreButton.onClick.AddListener(ToggleGore);
+        ShowGore();
         quitButton.onClick.AddListener(Quit);
     }
 
@@ -30,6 +35,7 @@ public class MainMenu : MonoBehaviour
     {
         runnerButton.onClick.RemoveListener(PlayAsRunner);
         activatorButton.onClick.RemoveListener(PlayAsActivator);
+        goreButton.onClick.RemoveListener(ToggleGore);
         quitButton.onClick.RemoveListener(Quit);
     }
 
@@ -48,6 +54,14 @@ public class MainMenu : MonoBehaviour
     private void PlayAsRunner() => _game.ChooseRole(PlayerRole.Runner);
 
     private void PlayAsActivator() => _game.ChooseRole(PlayerRole.Activator);
+
+    private void ToggleGore()
+    {
+        GoreSettings.Enabled = !GoreSettings.Enabled;
+        ShowGore();
+    }
+
+    private void ShowGore() => goreLabel.text = GoreSettings.Enabled ? "Gore: on" : "Gore: off";
 
     private void Quit() => _game.QuitGame();
 }
