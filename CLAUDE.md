@@ -110,6 +110,16 @@ Ezzel a 4. hét listája és a 6. lépés (reakcióidő + profilok) kész.
     - **Vér:** a `Blood` prefab (Map01) `ParticleSystem`-jének cseppjei 2D-ben ütköznek a Ground layerrel; a `BloodSplatter` a becsapódásnál foltot tesz le egy 300-as körpufferből, a csapdákra nem. A foltok a meccs elején (`ChooseRole`) ürülnek. A csonk és a tüskére ragadt rész egy ideig vérzik. A futók sprite-jai a 9–11. sortingOrderen vannak (a foltok az 1., a cseppek a 12. rétegen).
     - **Láva és kapcsoló:** a lávában meghaló futó 0,6 s alatt elszenesedik (`RunnerAppearance.Char`), szét nem esik. A főmenü „Gore: on/off” gombja (`GoreSettings`, PlayerPrefs) kikapcsolja a leválást, a ragadást és a vért; az égést nem.
 
+**Kész** (nov. 23., helyben commitolva a `feat/game-feel` ágig, egymásra épülő ágakon: `chore/tech-debt` → `feat/new-traps` → `feat/activator-body` → `feat/game-feel`; még nincs beolvasztva és pusholva):
+
+19. technikai adósság (`61f6e53`): `Deathrun` névtér, a `Capsule` placeholder és a CS0618 warning megszűnt.
+20. új csapdák (`4bccfe0`, prefabok: `Prefabs/Traps`, bemutató: `Scenes/TrapTest`):
+    - `MovingTrap` vízszintesen is (sínes fűrész, `harmlessAtRest`), `PendulumTrap` (lezuhanó, átlendülő inga), `SpinningBladeTrap` (gombra felpörgő kétágú penge), `ArrowTrap` + `Arrow` (3 nyíl fejmagasságban; a futóba vagy a falba áll), `CollapsingBridgeTrap` (az elemek sorban leesnek). A fűrész, inga és penge alatt 1 m hely marad: át lehet csúszni.
+    - A `Trap` felülírható `DangerBounds`-ot és `Sweeps`-et ad: élesben a söprő csapda teljes útját látják a botok (`BoxSensor`, `HazardSensor`), és az activator a közepére időzít. Új halálnemek: `Slice`, `Pierce` (`Knockback`).
+21. `ActivatorBot` testtel (`ea534ff`): futó szerepben a jelenet Activator karakterét irányítja (`IRunnerInput`, `RunnerController.SetInput`), így ugyanolyan gyors, mint a futók (a profil `WalkSpeed`-je a felső határ), és látható. `Learning`: csapdánként tanulja, mennyit késett vagy sietett (meccsenként ürül); `Bluff`: elfut a gombtól, aztán visszajön. Profilok: Rookie / Average / Veteran: walk 5,5/6,5/7, learning 0,2/0,5/0,8, bluff 0/0,25/0,5. Az activator minden körben a rajtra áll; a láva feljebb került, hogy ne érjen a folyosóba.
+22. játékérzet (`e7de750`, `Scripts/Feel`): `CameraShake` (Cinemachine Impulse, távolsággal gyengül), `DeathFeedback` (halálnemenként rázás; hit-stop a saját halálnál és látható prés/vágás halálnál), `HitStop` (0,05-ös időskála néhány századig, 0,3 s szünettel), `DustEmitter` + `RunnerDust` (landolás, ugrás, falugrás, csúszás). A prés csapódása is ráz (`MovingTrap.impactShake`).
+    - Mérés: a TrapTest-pályán a botok végigjutnak (lépcső, híd, cél); az új csapdák ölnek. Az activator most a hosszú pályán is tartja a tempót, ezért erősebb lett: a TrapTest-en ritkán nyernek a futók, a Map01-en a Rookie ellen igen. A profilok a hangolási pontok.
+
 ### Bot-diagnosztika (2026. nov. 18.) – megállapítások
 
 Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkül, ill. futóként az `ActivatorBot` ellen):
