@@ -161,6 +161,7 @@ public class GameManager : MonoBehaviour
         AssignColors();
         AssignProfiles();
         DeathMemory.Shared.Clear();
+        if (BloodSplatter.Active != null) BloodSplatter.Active.Clear();
         Round = 0;
         StartRound();
     }

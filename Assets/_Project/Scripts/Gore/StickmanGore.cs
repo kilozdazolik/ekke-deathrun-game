@@ -21,6 +21,12 @@ public class StickmanGore : MonoBehaviour
     private const float ImpaleWindow = 0.5f;
     private const int MaxPins = 2;
 
+    // vér 1-es Blood szabálynál; a szabály ezt szorozza
+    private const int DeathDrops = 30;
+    private const int DetachDrops = 12;
+    private const float BleedRate = 40f;
+    private const float BleedSeconds = 1.5f;
+
     private StickmanRagdoll _ragdoll;
     private Rigidbody2D _torso;
     private Rigidbody2D _head;
@@ -33,6 +39,7 @@ public class StickmanGore : MonoBehaviour
     private Collider2D _spike;
     private float _impaleUntil;
     private float _spikeY;
+    private float _blood;
 
     private void Awake()
     {
@@ -60,6 +67,8 @@ public class StickmanGore : MonoBehaviour
     {
         if (!rules.TryGet(cause, out GoreRules.Rule rule)) return;
         _random.Reseed(seed);
+        _blood = rule.Blood;
+        Spray(_torso.position, Vector2.up, DeathDrops);
 
         if (rule.Impale && source != null && IsAbove(source)) BeginImpale(source);
 
@@ -67,7 +76,7 @@ public class StickmanGore : MonoBehaviour
         DetachLimbs(_legs, _random.RangeInclusive(rule.Legs.x, rule.Legs.y), rule);
 
         if (_random.Chance(rule.HeadChance))
-            _ragdoll.Detach(_head, Kick(_head, rule.Force));
+            Detach(_head, rule.Force);
     }
 
     public void ResetGore()
@@ -87,6 +96,8 @@ public class StickmanGore : MonoBehaviour
 
             _ragdoll.Pin(body);
             _pinned.Add(body);
+            if (BloodSplatter.Active != null && _blood > 0f)
+                BloodSplatter.Active.Bleed(body.transform, Vector2.zero, Vector2.up, BleedRate * _blood, BleedSeconds * 2f);
             if (_pinned.Count >= MaxPins) return;
         }
     }
@@ -116,8 +127,35 @@ public class StickmanGore : MonoBehaviour
         {
             Limb limb = limbs[(first + i) % limbs.Length];
             Rigidbody2D part = _random.Chance(rule.LowerOnlyChance) ? limb.Lower : limb.Upper;
-            _ragdoll.Detach(part, Kick(part, rule.Force));
+            Detach(part, rule.Force);
         }
+    }
+
+    // A csonkból és a levált részből is spriccel, aztán egy ideig csöpög a vér.
+    private void Detach(Rigidbody2D part, float force)
+    {
+        Vector2 kick = Kick(part, force);
+        _ragdoll.Detach(part, kick);
+
+        BloodSplatter blood = BloodSplatter.Active;
+        if (blood == null || _blood <= 0f) return;
+
+        HingeJoint2D joint = part.GetComponent<HingeJoint2D>();
+        Transform stump = joint.connectedBody.transform;
+        Vector2 stumpPoint = joint.connectedAnchor;
+        Vector2 outward = stump.InverseTransformDirection(kick);
+
+        blood.Spray(stump.TransformPoint(stumpPoint), kick, Drops(DetachDrops));
+        blood.Bleed(stump, stumpPoint, outward, BleedRate * _blood, BleedSeconds * _blood);
+        blood.Bleed(part.transform, joint.anchor, -(Vector2)part.transform.InverseTransformDirection(kick), BleedRate * _blood * 0.5f, BleedSeconds * _blood);
+    }
+
+    private int Drops(int full) => Mathf.RoundToInt(full * _blood);
+
+    private void Spray(Vector2 position, Vector2 direction, int full)
+    {
+        if (BloodSplatter.Active != null && _blood > 0f)
+            BloodSplatter.Active.Spray(position, direction, Drops(full));
     }
 
     // a törzstől kifelé és kicsit felfelé, véletlen erősséggel
