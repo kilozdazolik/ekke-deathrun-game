@@ -12,8 +12,8 @@ namespace Deathrun
         [SerializeField] private Key toggleKey = Key.F1;
         [SerializeField] private float refreshInterval = 0.1f;
 
-        // közös minden címkének, hogy egy gombnyomás az összeset kapcsolja
-        private static bool _visible = true;
+        // közös minden címkének, hogy egy gombnyomás az összeset kapcsolja; alapból rejtett
+        private static bool _visible;
         private static int _lastToggleFrame = -1;
 
         private readonly StringBuilder _builder = new StringBuilder(256);
@@ -28,7 +28,7 @@ namespace Deathrun
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            _visible = true;
+            _visible = false;
             _lastToggleFrame = -1;
         }
 

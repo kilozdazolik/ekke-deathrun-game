@@ -101,7 +101,27 @@ namespace Deathrun
 
         private void Start()
         {
-            OpenRoleMenu();
+            if (TryRoleFromCommandLine(out PlayerRole role)) ChooseRole(role);
+            else OpenRoleMenu();
+        }
+
+        // Teszteléshez: "-role runner" vagy "-role activator" a parancssorban kihagyja a menüt.
+        private static bool TryRoleFromCommandLine(out PlayerRole role)
+        {
+            role = PlayerRole.Runner;
+            string[] args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] != "-role") continue;
+
+                if (args[i + 1] == "runner") return true;
+                if (args[i + 1] != "activator") return false;
+
+                role = PlayerRole.Activator;
+                return true;
+            }
+
+            return false;
         }
 
         private void Update()

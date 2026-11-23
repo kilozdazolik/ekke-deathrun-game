@@ -11,6 +11,8 @@ namespace Deathrun
 
         private GameManager _game;
         private SpectatorCamera _spectator;
+        // a kiírt állapot lenyomata: a szöveget csak akkor építi újra, ha ez változik
+        private int _shown = int.MinValue;
 
         private void Awake()
         {
@@ -24,10 +26,25 @@ namespace Deathrun
         {
             if (_game == null) return;
 
+            int state = Fingerprint();
+            if (state == _shown) return;
+            _shown = state;
+
             centerText.text = CenterMessage();
 
             if (infoText != null)
                 infoText.text = InfoMessage();
+        }
+
+        private int Fingerprint()
+        {
+            RunnerHealth watched = _spectator != null && _spectator.IsSpectating ? _spectator.Target : null;
+            int countdown = _game.State == RoundState.Countdown ? Mathf.CeilToInt(_game.TimeLeft) : 0;
+            bool go = _game.State == RoundState.Running && _game.TimeInState < goMessageSeconds;
+
+            return System.HashCode.Combine(
+                System.HashCode.Combine(_game.State, _game.Winner, _game.Role, countdown, go),
+                System.HashCode.Combine(_game.Round, _game.RunnersAlive, _game.RunnerCount, watched));
         }
 
         private string CenterMessage()

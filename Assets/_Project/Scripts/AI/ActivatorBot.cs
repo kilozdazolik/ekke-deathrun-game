@@ -318,8 +318,10 @@ namespace Deathrun
             RunnerHealth leader = null;
             float best = float.MaxValue;
 
-            foreach (RunnerHealth runner in _runners)
+            // for, nem foreach: az IReadOnlyList felsorolója minden hívásnál szemetet hagyna
+            for (int i = 0; i < _runners.Count; i++)
             {
+                RunnerHealth runner = _runners[i];
                 if (!runner.IsAlive) continue;
 
                 float remaining = _finish != null
