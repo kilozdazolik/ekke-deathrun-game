@@ -75,7 +75,7 @@ Botprofil (ScriptableObject): reakcióidő, pontatlanság, mérési szórás, b�
 
 **Multiplayer-szemlélet:** a kliens dönt a saját mozgásáról, a szerver a csapdákról, halálról, körről és botokról. Előkészítés: időalapú csapdák (indítás ideje + képlet a coroutine helyett); `IRunnerView` interfész az animátornak; input fizikai lépésenként egy csomagban; botonként magos (seed) véletlen; a szimuláció és a megjelenítés szétválasztva.
 
-## 6. Hol tartunk (2026. nov. 20.)
+## 6. Hol tartunk (2026. nov. 23.)
 
 Részletes átadó: Claude Docs, „ekke-deathrun-game – hol tartunk”: https://claude.ai/artifact/1Upupu39dGj33q5CFKmt8d (a nov. 16-i állapot; Claude Code-ból nem mindig olvasható, ilyenkor ez a fájl a mérvadó).
 
@@ -90,7 +90,7 @@ Részletes átadó: Claude Docs, „ekke-deathrun-game – hol tartunk”: https
 
 Ezzel a 4. hét listája és a 6. lépés (reakcióidő + profilok) kész.
 
-**Kész** (a 13–15. beolvasztva a `project-setup`-ba és pusholva nov. 20-án; a 16–17. a `fix/caution-distance` → `perf/anytime-search` ágakon, még nincs beolvasztva):
+**Kész** (a 13–15. beolvasztva és pusholva nov. 20-án, a 16–18. nov. 23-án; a #1 issue lezárva):
 
 13. dobozszenzor + szimulációs tervező (`71414db`, `feat/sim-planner`; terv: `~/.claude/plans/rustling-enchanting-spring.md`, a research után helyi előre-szimuláció, platformgráf nélkül):
     - `RunnerMotor` (Characters): a mozgásszabályok fizika nélkül; a `RunnerController` és a bot-szimuláció is ezt hívja.
@@ -99,8 +99,14 @@ Ezzel a 4. hét listája és a 6. lépés (reakcióidő + profilok) kész.
     - Activatorként csapda nélkül szinte minden kört egy bot nyer (a kehely-mászás: dupla ugrás a falra → falugrás → falugrás + levegőugrás). A szimuláció és a valóság eltérése többnyire < 0,5 m.
 14. tervezési keret + terv-újrahasznosítás (`a8c709b`, `perf/planner-budget`, GitHub issue #1): `PlanningBudget` (képkockánként kb. 2 ms teljes keresés, a kimaradó a következő képkockában; 0,1 s várakozás után képkockánként legfeljebb egy plusz keresés), a `SimulationPlanner` megjegyzi a láncot és a hátralévő lépéseket újraszimulálva követi. Mérés 24 bottal, Release-ben: a szokásos csúcs kb. 7 ms/képkocka (egy keresés), néha 16 ms; a 17. pont ezt tovább vitte.
 15. az activator személyisége (`feat/activator-profile`): `ActivatorProfile` (`WalkSpeed`, `ReactionTime`, `TimingError`, `Anticipation`, `Patience`), az `ActivatorBot` a futó sebességéből becsüli az érkezést, és körönként maggal sorsol profilt; a `Trap` kapott `StrikeDelay`-t (a `MovingTrap`-nél `riseTime`) és `StrikeX`-et (a colliderek közepe, mert a prés pivotja a zóna szélén van). Teszt futóként: Rookie és Average ellen a futók nyernek (a présnél körönként 1–2 halál), a Veteran gyakran mindenkit megöl. Profilok (`0577689`): `Settings/ActivatorProfiles` (Rookie / Average / Veteran: walk 4/5/6, reakció 0,3–0,5 / 0,2–0,35 / 0,15–0,25, timing error 0,25/0,15/0,07, anticipation 0,3/0,6/0,9, patience 0/0,3/0,6), a Map01 `ActivatorBot` `Profiles` listájában; üres listánál az alapprofil (Average) játszik.
-16. óvatos megállás a zóna előtt (`ade81c1`, `fix/caution-distance`): a `Trap` `StrikeXMin`/`StrikeXMax`-ot ad a colliderekből, a `SuspiciousSpotSensor` a zóna közeli szélét jelzi a pivot helyett (a présnél a pivot a túlsó szélen, a csapóajtónál 7 m-re van), a `RuleBasedPlanner` `trapClearance` (0,5 m) ráhagyással áll meg a csapda, és `spotRadius`-szal a halálhely előtt.
-17. több képkockás (anytime) keresés (`perf/anytime-search`, #1): a `PlanningBudget` időszeleteket ad (képkockánként 2 ms, plusz egy 0,5 ms-os garantált szelet annak, aki 0,1 s óta nem kapott); a `SimulationPlanner` keresése (`BeginSearch` / `ExpandSearch` / `CompleteSearch`) szimulációnként nézi a határidőt, és onnan tervez, ahová a bot a keresés várható ideje alatt a mostani inputtal eljut (`RunnerSimulator.Hold`; a várható időt botonként tanulja, legfeljebb 0,25 s); a végén a valódi helyről újraszimulálva követi a láncot. Mérés: 4 bot Debugban 2,1–2,5 ms/képkocka csúcs (előtte 14–25), 24 bot Release-ben 2,2–2,7 ms (előtte kb. 7, néha 16); a célba érés nem romlott. A keret a `PlanningBudget.FrameMilliseconds`-szal hangolható.
+16. óvatos megállás a zóna előtt (`ade81c1`): a `Trap` `StrikeXMin`/`StrikeXMax`-ot ad a colliderekből, a `SuspiciousSpotSensor` a zóna közeli szélét jelzi a pivot helyett (a présnél a pivot a túlsó szélen, a csapóajtónál 7 m-re van), a `RuleBasedPlanner` `trapClearance` (0,5 m) ráhagyással áll meg a csapda, és `spotRadius`-szal a halálhely előtt.
+17. több képkockás (anytime) keresés (`b199e42`, #1): a `PlanningBudget` időszeleteket ad (képkockánként 2 ms, plusz egy 0,5 ms-os garantált szelet annak, aki 0,1 s óta nem kapott); a `SimulationPlanner` keresése (`BeginSearch` / `ExpandSearch` / `CompleteSearch`) szimulációnként nézi a határidőt, és onnan tervez, ahová a bot a keresés várható ideje alatt a mostani inputtal eljut (`RunnerSimulator.Hold`; a várható időt botonként tanulja, legfeljebb 0,25 s); a végén a valódi helyről újraszimulálva követi a láncot. Mérés: 4 bot Debugban 2,1–2,5 ms/képkocka csúcs (előtte 14–25), 24 bot Release-ben 2,2–2,7 ms (előtte kb. 7, néha 16); a célba érés nem romlott. A keret a `PlanningBudget.FrameMilliseconds`-szal hangolható.
+18. gore (`c55a4ef`, `584b511`, `dfe8e0b`, `Scripts/Gore`):
+    - **Halálnem és leválás:** a `DeathCause` (Generic, Crush, Spikes, Burn, Fall) a `KillZone`-on állítható. A `GoreRules` (`Settings/GoreRules`) halálnemenként adja meg, hány kar és láb válik le, a fej esélyét, a lökést, a tüskére ragadást, a vér mennyiségét (`Blood`) és az elszenesedést (`Char`). A `StickmanGore` a halál helyéből és sorszámából számolt maggal sorsol (`RunnerHealth.DeathSeed`).
+    - **Tüske:** csak akkor ragad, ha a futó a tüske fölött hal meg. A halál után 0,5 s-ig az a testrész (legfeljebb kettő) lesz Kinematic, amelyik belelóg a tüske colliderébe; a tüske visszahúzódásakor leesik.
+    - **Ragdoll-javítás:** a `HingeJoint2D`-k `autoConfigureConnectedAnchor`-ja ki van kapcsolva (`StickmanRagdoll.Awake`), különben halálkor a csuklók méterekre szétugranak.
+    - **Vér:** a `Blood` prefab (Map01) `ParticleSystem`-jének cseppjei 2D-ben ütköznek a Ground layerrel; a `BloodSplatter` a becsapódásnál foltot tesz le egy 300-as körpufferből, a csapdákra nem. A foltok a meccs elején (`ChooseRole`) ürülnek. A csonk és a tüskére ragadt rész egy ideig vérzik. A futók sprite-jai a 9–11. sortingOrderen vannak (a foltok az 1., a cseppek a 12. rétegen).
+    - **Láva és kapcsoló:** a lávában meghaló futó 0,6 s alatt elszenesedik (`RunnerAppearance.Char`), szét nem esik. A főmenü „Gore: on/off” gombja (`GoreSettings`, PlayerPrefs) kikapcsolja a leválást, a ragadást és a vért; az égést nem.
 
 ### Bot-diagnosztika (2026. nov. 18.) – megállapítások
 
@@ -113,7 +119,7 @@ Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkü
 3. **Csapdák elleni halálok:** a naplók szerint a terv szerint működnek (a késleltetett kép miatt a bot még inaktívnak látta az elsütött tüskét; a Cautious a profil szerint várt). Ha egy bot átfut az élesített csapdán és meghal, az a játék része; csak akkor kell javítani, ha a szenzor vagy a profilparaméter nem a programozott módon működik. Az élesített padlócsapda átugrása az 1. pont tervezőjéből jönne.
 4. **Az `ActivatorBot`-nak nincs személyisége:** csak sétasebesség, fix 2 m-es elsütési táv és reakcióidő; nem téved, nem süt előre, nem blöfföl, nem tanul → gyakorlatilag legyőzhetetlen. → Megoldva: `ActivatorProfile` (15. pont).
 
-**Következik (a felhasználó választ):** a 16–17. beolvasztása (és push, ha kéri), a #1 lezárása → az 5. hét: csiszolás.
+**Következik:** az 5. hét: csiszolás (rendes pálya, grafika, hangok stb.; a felhasználó választ).
 
 **Munkamód:** alapból gyors mód (nov. 16-tól): egyben megírod a lépést, lefordítod, és csak a Unity-teendőket meg a tesztet írod le röviden. Nagyobb lépésnél a felhasználó kérhet plan módot (pl. a botprofilok, nov. 18.).
 
