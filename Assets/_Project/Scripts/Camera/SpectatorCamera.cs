@@ -28,7 +28,7 @@ namespace Deathrun
 
             if (!playerOut)
             {
-                if (IsSpectating) Follow(player);
+                if (IsSpectating && _game.Role == PlayerRole.Runner) Follow(player);
                 IsSpectating = false;
                 Target = null;
                 return;

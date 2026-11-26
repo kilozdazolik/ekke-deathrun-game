@@ -48,6 +48,7 @@ namespace Deathrun
         [SerializeField] private TrapActivator playerActivator;
         [SerializeField] private ActivatorBot activatorBot;
         [SerializeField] private CinemachineCamera playerCamera;
+        [SerializeField] private RoleCameraViews roleCameraViews;
 
         [Header("Keys")]
         [SerializeField] private Key runnerKey = Key.Digit1;
@@ -65,7 +66,7 @@ namespace Deathrun
         public float TimeInState => Time.time - _stateStart;
         public IReadOnlyList<RunnerHealth> Runners => _runners;
         public RunnerHealth PlayerRunner => playerRunner;
-        public CinemachineCamera PlayerCamera => playerCamera;
+        public CinemachineCamera PlayerCamera => roleCameraViews != null ? roleCameraViews.ActiveCamera : playerCamera;
 
         public event System.Action<RoundState> StateChanged;
 
@@ -182,7 +183,9 @@ namespace Deathrun
                 ? playerRunner != null ? playerRunner.transform : null
                 : playerActivator != null ? playerActivator.transform : null;
 
-            if (playerCamera != null && followed != null)
+            if (roleCameraViews != null)
+                roleCameraViews.Select(role, followed);
+            else if (playerCamera != null && followed != null)
                 playerCamera.Follow = followed;
 
             CollectParticipants();

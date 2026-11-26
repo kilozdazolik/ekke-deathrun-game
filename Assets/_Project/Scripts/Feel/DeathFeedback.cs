@@ -2,8 +2,7 @@ using UnityEngine;
 
 namespace Deathrun
 {
-    // Halálkor rázza a képet (a halál nemétől függően), és a saját futó halálánál
-    // vagy egy látható nagy ütésnél egy pillanatra megállítja az időt.
+    // A halál típusát a kamera eltérő erősségű rázással jelzi.
     public class DeathFeedback : MonoBehaviour
     {
         [System.Serializable]
@@ -15,6 +14,7 @@ namespace Deathrun
             public float HitStop;
         }
 
+        [SerializeField] private bool slowGameOnDeath;
         [SerializeField] private float ownDeathHitStop = 0.12f;
         [SerializeField] private Feel[] feels =
         {
@@ -43,6 +43,8 @@ namespace Deathrun
             Feel feel = FeelOf(runner.LastCause);
             Vector2 position = runner.transform.position;
             CameraShake.At(position, feel.Shake);
+
+            if (!slowGameOnDeath) return;
 
             if (_game != null && runner == _game.PlayerRunner)
                 HitStop.Trigger(ownDeathHitStop);

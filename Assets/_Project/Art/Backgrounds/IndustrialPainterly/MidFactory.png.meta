@@ -1,0 +1,756 @@
+fileFormatVersion: 2
+guid: b260204a9a6a24c7e966d6c6fdd5e0c5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2285495834857697253
+    second: MidFactory_0
+  - first:
+      213: 3900553234874552289
+    second: MidFactory_1
+  - first:
+      213: -724618198440583325
+    second: MidFactory_2
+  - first:
+      213: -265611096904520377
+    second: MidFactory_3
+  - first:
+      213: -5567793131910675541
+    second: MidFactory_4
+  - first:
+      213: 7103408870275087599
+    second: MidFactory_5
+  - first:
+      213: -3443844817763511064
+    second: MidFactory_6
+  - first:
+      213: -3230257743792127794
+    second: MidFactory_7
+  - first:
+      213: 3894791610460752222
+    second: MidFactory_8
+  - first:
+      213: 3239911827628541579
+    second: MidFactory_9
+  - first:
+      213: 111631403817771077
+    second: MidFactory_10
+  - first:
+      213: -7271837110512892132
+    second: MidFactory_11
+  - first:
+      213: -6493840772256066477
+    second: MidFactory_12
+  - first:
+      213: 4194130086550225859
+    second: MidFactory_13
+  - first:
+      213: 5930765714321957232
+    second: MidFactory_14
+  - first:
+      213: 7750295994865191470
+    second: MidFactory_15
+  - first:
+      213: 6199319083715220699
+    second: MidFactory_16
+  - first:
+      213: 4026324743677409673
+    second: MidFactory_17
+  - first:
+      213: 2698605289857206465
+    second: MidFactory_18
+  - first:
+      213: -836190429833063443
+    second: MidFactory_19
+  - first:
+      213: 2722967805526656366
+    second: MidFactory_20
+  - first:
+      213: 4476765175316070774
+    second: MidFactory_21
+  - first:
+      213: -2036834197432711712
+    second: MidFactory_22
+  - first:
+      213: 6178211528967130081
+    second: MidFactory_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 36.2
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MidFactory_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2172
+        height: 702
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b101ca3b5a94840e0800000000000000
+      internalID: -2285495834857697253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 626
+        width: 22
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1efc238408c812630800000000000000
+      internalID: 3900553234874552289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_2
+      rect:
+        serializedVersion: 2
+        x: 1164
+        y: 692
+        width: 25
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36f5a247693a1f5f0800000000000000
+      internalID: -724618198440583325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_3
+      rect:
+        serializedVersion: 2
+        x: 1428
+        y: 651
+        width: 19
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74daa985d1c505cf0800000000000000
+      internalID: -265611096904520377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_4
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 667
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba3ca9d55a93bb2b0800000000000000
+      internalID: -5567793131910675541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_5
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 628
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fecfa176bb0649260800000000000000
+      internalID: 7103408870275087599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_6
+      rect:
+        serializedVersion: 2
+        x: 1014
+        y: 644
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e4d2af62610530d0800000000000000
+      internalID: -3443844817763511064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_7
+      rect:
+        serializedVersion: 2
+        x: 1060
+        y: 626
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0c05852b1db23d0800000000000000
+      internalID: -3230257743792127794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_8
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 632
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e594faf85541d0630800000000000000
+      internalID: 3894791610460752222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_9
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 644
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b86c26534aa76fc20800000000000000
+      internalID: 3239911827628541579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_10
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 626
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 540265a9b289c8100800000000000000
+      internalID: 111631403817771077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_11
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 617
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1740630dae351b90800000000000000
+      internalID: -7271837110512892132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_12
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 632
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3549ab5393e31e5a0800000000000000
+      internalID: -6493840772256066477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_13
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 619
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c3ca9e971b843a30800000000000000
+      internalID: 4194130086550225859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_14
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 596
+        width: 25
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071e930aeff4e4250800000000000000
+      internalID: 5930765714321957232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_15
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 574
+        width: 29
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2a821ef4259e8b60800000000000000
+      internalID: 7750295994865191470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_16
+      rect:
+        serializedVersion: 2
+        x: 1937
+        y: 626
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd4552a7cd7680650800000000000000
+      internalID: 6199319083715220699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_17
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 602
+        width: 21
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 989f141a50160e730800000000000000
+      internalID: 4026324743677409673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_18
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 616
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c8cdea963f537520800000000000000
+      internalID: 2698605289857206465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_19
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 55
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de318310c314564f0800000000000000
+      internalID: -836190429833063443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_20
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 53
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e65cd3fcacce9c520800000000000000
+      internalID: 2722967805526656366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_21
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 46
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 671cd81453aa02e30800000000000000
+      internalID: 4476765175316070774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_22
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 27
+        width: 19
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e5c7abc616bbb3e0800000000000000
+      internalID: -2036834197432711712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidFactory_23
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 33
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1eb0f4be6aa6db550800000000000000
+      internalID: 6178211528967130081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MidFactory_0: -2285495834857697253
+      MidFactory_1: 3900553234874552289
+      MidFactory_10: 111631403817771077
+      MidFactory_11: -7271837110512892132
+      MidFactory_12: -6493840772256066477
+      MidFactory_13: 4194130086550225859
+      MidFactory_14: 5930765714321957232
+      MidFactory_15: 7750295994865191470
+      MidFactory_16: 6199319083715220699
+      MidFactory_17: 4026324743677409673
+      MidFactory_18: 2698605289857206465
+      MidFactory_19: -836190429833063443
+      MidFactory_2: -724618198440583325
+      MidFactory_20: 2722967805526656366
+      MidFactory_21: 4476765175316070774
+      MidFactory_22: -2036834197432711712
+      MidFactory_23: 6178211528967130081
+      MidFactory_3: -265611096904520377
+      MidFactory_4: -5567793131910675541
+      MidFactory_5: 7103408870275087599
+      MidFactory_6: -3443844817763511064
+      MidFactory_7: -3230257743792127794
+      MidFactory_8: 3894791610460752222
+      MidFactory_9: 3239911827628541579
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

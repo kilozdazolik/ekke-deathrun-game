@@ -131,7 +131,14 @@ Unity CLI-vel (lásd 8. pont) 4 kört naplóztunk (activatorként csapda nélkü
 3. **Csapdák elleni halálok:** a naplók szerint a terv szerint működnek (a késleltetett kép miatt a bot még inaktívnak látta az elsütött tüskét; a Cautious a profil szerint várt). Ha egy bot átfut az élesített csapdán és meghal, az a játék része; csak akkor kell javítani, ha a szenzor vagy a profilparaméter nem a programozott módon működik. Az élesített padlócsapda átugrása az 1. pont tervezőjéből jönne.
 4. **Az `ActivatorBot`-nak nincs személyisége:** csak sétasebesség, fix 2 m-es elsütési táv és reakcióidő; nem téved, nem süt előre, nem blöfföl, nem tanul → gyakorlatilag legyőzhetetlen. → Megoldva: `ActivatorProfile` (15. pont).
 
-**Következik:** az 5. hét: csiszolás (rendes pálya, grafika, hangok stb.; a felhasználó választ).
+### Map01 és grafika (2026. nov. 26.)
+
+- A `project-setup` ág fő pályája az átépített `Assets/_Project/Scenes/Map01.unity`. Rajttól a célig a sorrend: tüske, prés, nyílvető, csapóajtó, sínes fűrész, forgó penge, ingafűrész, omló híd. Az Activator folyosója mind a nyolc kapcsolót összeköti.
+- A Runner és az Activator külön Cinemachine nézetet használ. Az `ActivatorOnly` rétegen lévő karakter, kezelőfolyosó, kapcsolók és lámpák a Runner nézetében rejtve vannak. A `GroundTilemap` az ütközések és a csempék forrása; a `RoleTerrainPresentation` a megjelenítést bontja ketté. A Runner leeséskor az alsó járda előtt kiesik.
+- A `Map01`-ben ipari csempék, három parallax réteg, mozgó kéményfüst és külön 2D pályafények vannak. A tüske, a prés és a csapóajtó saját ipari grafikát kapott. A nyilak eltérő kezdősebességgel repülnek, gravitációval esnek és a terepen állnak meg. Halálkor az időlassítás alapból ki van kapcsolva, a kamerarázás megmaradt.
+- Unity Play Mode-ban egy futóbot elérte a célt, mind a nyolc csapda elsült, a nézetváltás és a nyilak földet érése is működött.
+
+**Következik:** a csapóajtó alatti narancssárga veszélyblokk és a tesztgrafikás csapdák cseréje, majd a karakterek és a HUD csiszolása. Az ipari pályán maradjon jól olvasható a járható él. A sárga figyelmeztető csíkozást és a mesterséges hatású grafikát kerüljük.
 
 **Munkamód:** alapból gyors mód (nov. 16-tól): egyben megírod a lépést, lefordítod, és csak a Unity-teendőket meg a tesztet írod le röviden. Nagyobb lépésnél a felhasználó kérhet plan módot (pl. a botprofilok, nov. 18.).
 

@@ -2,39 +2,62 @@ using UnityEngine;
 
 namespace Deathrun
 {
-    // Az ArrowTrap egy nyila: repülés közben öl, utána beleáll a futóba vagy a falba.
+    // Repülés közben veszélyes. A hegy a terepen áll meg, találatnál pedig a futóval mozog tovább.
     [RequireComponent(typeof(Collider2D))]
     public class Arrow : MonoBehaviour
     {
         private Collider2D _collider;
         private SpriteRenderer[] _renderers;
+        private readonly RaycastHit2D[] _groundHit = new RaycastHit2D[1];
+        private Vector2 _previousTip;
+        private float _tipLength;
+        private bool _launched;
 
-        public bool IsStuck { get; private set; }
+        public bool HasStopped { get; private set; }
 
         public void Init()
         {
             _collider = GetComponent<Collider2D>();
             _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            _tipLength = _collider is BoxCollider2D box
+                ? box.size.x * Mathf.Abs(transform.lossyScale.x) * 0.5f
+                : _collider.bounds.extents.x;
         }
 
-        public void Fly(Vector2 position, Vector2 direction)
+        public void Fly(Vector2 origin, Vector2 position, Vector2 velocity, ContactFilter2D ground)
         {
-            if (!_collider.enabled) Show(true);
+            if (!_launched)
+            {
+                _previousTip = origin;
+                _launched = true;
+                Show(true);
+            }
 
-            transform.position = position;
+            Vector2 direction = velocity.normalized;
+            Vector2 tip = position + direction * _tipLength;
             transform.right = direction;
+            if (Physics2D.Linecast(_previousTip, tip, ground, _groundHit) > 0)
+            {
+                transform.position = _groundHit[0].point - direction * _tipLength;
+                Stick();
+                return;
+            }
+
+            transform.position = position;
+            _previousTip = tip;
         }
 
-        public void StickInWall(Vector2 position)
+        public void Expire()
         {
-            transform.position = position;
-            Stick();
+            HasStopped = true;
+            Show(false);
         }
 
         public void Hide(Transform owner)
         {
             transform.SetParent(owner, true);
-            IsStuck = false;
+            HasStopped = false;
+            _launched = false;
             Show(false);
         }
 
@@ -47,13 +70,13 @@ namespace Deathrun
 
         private void Stick()
         {
-            IsStuck = true;
+            HasStopped = true;
             _collider.enabled = false;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (IsStuck) return;
+            if (HasStopped) return;
 
             RunnerHealth health = other.GetComponentInParent<RunnerHealth>();
             if (health == null || !health.IsAlive) return;

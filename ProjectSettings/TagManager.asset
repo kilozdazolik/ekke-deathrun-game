@@ -16,7 +16,7 @@ TagManager:
   - Ground
   - Runner
   - Hazard
-  - 
+  - ActivatorOnly
   - 
   - 
   - 
@@ -38,6 +38,12 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Industrial Backdrop
+    uniqueID: 487203381
+    locked: 0
+  - name: Industrial Service Lane
+    uniqueID: 487203383
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
