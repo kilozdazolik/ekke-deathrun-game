@@ -81,8 +81,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 1, g: 0.85, b: 0.1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 7493db581c08b9f4e84458ed7f3a8bc8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -173,8 +173,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: 7d37214bcd0664f629210a7a626836e7, type: 3}
-  m_Color: {r: 0.25, g: 0.25, b: 0.28, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 4f0aad109173c5d4cb6f3ab6d52ae7e7, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -300,8 +300,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 0.75, g: 0.78, b: 0.82, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 6bc2e2791e270af48beee136309fcd1f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -370,6 +370,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Deathrun.KillZone
   cause: 5
+  runnersOnly: 0
 --- !u!1 &9165133221054386515
 GameObject:
   m_ObjectHideFlags: 0

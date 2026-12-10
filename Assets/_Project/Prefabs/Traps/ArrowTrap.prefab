@@ -114,8 +114,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 0.35, g: 0.2, b: 0.1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: c72425a5ba0af504f9566a1dc55050fc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -264,8 +264,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 1, g: 0.85, b: 0.1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 7493db581c08b9f4e84458ed7f3a8bc8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -358,8 +358,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 0.35, g: 0.2, b: 0.1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: c72425a5ba0af504f9566a1dc55050fc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -510,8 +510,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 0.35, g: 0.2, b: 0.1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: c72425a5ba0af504f9566a1dc55050fc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -660,8 +660,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 92545ec38e0434d9a8a2f26f37b516ba, type: 3}
-  m_Color: {r: 0.25, g: 0.25, b: 0.28, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 7493db581c08b9f4e84458ed7f3a8bc8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -733,3 +733,6 @@ MonoBehaviour:
   range: 10
   speed: 14
   interval: 0.3
+  speedVariation: 0.18
+  gravityScale: 0.5
+  maxFlightTime: 2.5

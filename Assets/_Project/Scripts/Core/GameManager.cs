@@ -66,6 +66,7 @@ namespace Deathrun
         public float TimeInState => Time.time - _stateStart;
         public IReadOnlyList<RunnerHealth> Runners => _runners;
         public RunnerHealth PlayerRunner => playerRunner;
+        public TrapActivator PlayerActivator => playerActivator;
         public CinemachineCamera PlayerCamera => roleCameraViews != null ? roleCameraViews.ActiveCamera : playerCamera;
 
         public event System.Action<RoundState> StateChanged;
@@ -272,14 +273,25 @@ namespace Deathrun
             _match++;
             var random = new System.Random(matchSeed + _match * 7919);
             float offset = (float)random.NextDouble();
+            int botIndex = 0;
+            int botCount = _runners.Count - (_runners.Contains(playerRunner) ? 1 : 0);
 
-            for (int i = 0; i < _runners.Count; i++)
+            if (playerActivator != null && playerActivator.TryGetComponent(out RunnerAppearance activatorAppearance))
+                activatorAppearance.SetColor(RunnerAppearance.ActivatorColor);
+
+            foreach (RunnerHealth runner in _runners)
             {
-                RunnerAppearance appearance = _runners[i].GetComponent<RunnerAppearance>();
-                if (appearance == null) continue;
+                if (runner == playerRunner)
+                {
+                    if (runner.TryGetComponent(out RunnerAppearance playerAppearance))
+                        playerAppearance.SetColor(RunnerAppearance.PlayerRunnerColor);
+                    continue;
+                }
 
-                float hue = (offset + (float)i / _runners.Count) % 1f;
-                appearance.SetColor(Color.HSVToRGB(hue, colorSaturation, colorBrightness));
+                // A botok színköréből kimarad az activator borostyán árnyalata.
+                float hue = (0.18f + Mathf.Repeat(offset + (float)botIndex++ / botCount, 1f) * 0.9f) % 1f;
+                if (runner.TryGetComponent(out RunnerAppearance appearance))
+                    appearance.SetColor(Color.HSVToRGB(hue, colorSaturation, colorBrightness));
             }
         }
 

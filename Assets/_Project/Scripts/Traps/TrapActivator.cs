@@ -28,8 +28,10 @@ namespace Deathrun
                 nearest.Activate();
         }
 
-        private Trap FindNearestUsableTrap()
+        internal Trap FindNearestUsableTrap()
         {
+            if (!isActiveAndEnabled || _traps == null) return null;
+
             Trap best = null;
             float bestDistance = range;
 
